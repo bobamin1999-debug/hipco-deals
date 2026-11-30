@@ -184,7 +184,11 @@ function shipByDay(d: Deal, lo?: Deal | null) {
 const PAY_LATE = ["Payment overdue", "Balance overdue", "Arrived. Client not paid", "Deposit not paid"];
 /* late = dues from earlier months, plus this month's when the terms already make it late (balance due date passed, arrived unpaid, deposit) */
 const LATE_NOW = ["Balance overdue", "Arrived. Client not paid"];
-const lateOf = (d: Deal, a: any) => { const ym = todayISO().slice(0, 7), l = a && a.label;
+/* the signed terms come first (Bob 30.11.2026), same as index.html */
+const balanceOfN = (d: Deal) => d.stage === "closed" || d.stage === "offer" ? 0 : isFinite(num(d.balance)) ? num(d.balance) : Math.max(0, value(d) - (num(d.paid) || 0));
+const termsDueDay = (d: Deal) => { const b = balanceDue(d); if (b != null) return b; const r = dn(d.arrivedOn), k = num(d.balDays); return r != null && isFinite(k) ? r - k : null; };
+const lateOf = (d: Deal, a: any) => { const ym = todayISO().slice(0, 7), l = a && a.label, td = termsDueDay(d), bal = balanceOfN(d);
+  if (td != null) return td < dn(todayISO())! ? Math.max(0, bal) : (l === "Deposit not paid" ? value(d) * num(d.advPct) : 0);
   return duesBefore(d, ym) + (LATE_NOW.includes(l) ? (dueIn(d, ym) || (duesOf(d).length ? 0 : value(d) - (num(d.paid) || 0))) : l === "Deposit not paid" ? value(d) * num(d.advPct) : 0); };
 /* copy of documents: 4 days after shipping (shipped date, else the booking's sailing date, else ETA minus the transit time) */
 const DOCS_DAYS = 4, PI_DAYS = 7, PROD_DAYS = 30;   // mill PI within 1 week of signing; production about 1 month after the PI (Bob 30.11.2026)

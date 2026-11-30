@@ -346,7 +346,7 @@ button.st:hover{border-color:var(--brand);color:var(--brand);background:var(--sk
 .rs-done .ic{background:#1e9e50;color:#fff} .rs-due .ic{background:#d98e04;color:#fff} .rs-late .ic{background:#c0392b;color:#fff} .rs-wait .ic{background:#fff;color:#9aa6bd;border:1.5px solid #c3cbe0} .rs-na .ic{background:#eef1f7;color:#9aa6bd}
 td.rs-late small{color:#b42318;font-weight:600} td.rs-due small{color:#7a4a00} td.rs-cur{background:#fff4cf!important;box-shadow:inset 0 0 0 2px #14315c;position:relative} td.rs-cur.rs-late{background:#fde3e1!important} td.rs-cur small{color:var(--ink);font-weight:700} .now{display:block;width:max-content;background:#14315c;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.06em;border-radius:4px;padding:1px 5px;margin:0 0 3px} .phase{display:inline-block;margin-top:4px;background:#14315c;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
 td.rs-nx b{display:block} td.rs-nx.rs-late b{color:#b42318} td.rs-nx.rs-due b{color:#9a5b00} td.rs-nx.rs-done b{color:#166c3b} td.rs-nx span{font-size:12px} td.rs-nx .pay{color:#b42318;font-weight:600}
-.rp-h4{margin:14px 0 4px;font-size:14px} .rp-h4.bad{color:#b42318} .rp-h4.warn{color:#9a5b00} .rp-tr{cursor:pointer} .rp-seg{margin-bottom:12px}
+.rp-terms .bad{color:#b42318} .rp-terms .warn{color:#9a5b00} .rp-terms .muted{color:#6b7280} .rp-cl td{background:#eef3fa;padding-top:7px!important} .rp-terms th{text-align:left;font-size:12px} .rp-h4{margin:14px 0 4px;font-size:14px} .rp-h4.bad{color:#b42318} .rp-h4.warn{color:#9a5b00} .rp-tr{cursor:pointer} .rp-seg{margin-bottom:12px}
 .page-h [data-print]{margin-left:auto}
 @media print{ @page{size:A4 landscape;margin:7mm} html,body{padding:0!important;margin:0!important} .wrap,main,#bands,#app{max-width:none!important;width:100%!important;padding:0!important;margin:0!important;gap:6px!important} .page-h{margin:0 0 4px} .page-h h2{font-size:16px} .nb-sec h3{font-size:12px;margin:0 0 4px} .note{font-size:8px;margin:3px 0 0} .nb-t{font-size:8.5px} .nb-t td,.nb-t th{padding:2px 4px!important} .nb-t td br+small,.nb-t small{font-size:7.5px} .rp-money{columns:3;column-gap:14px} .rp-money .rp-h4{break-after:avoid;margin:6px 0 2px;font-size:10px} .rp-money .nb-tw{break-inside:auto} .rp-doc td,.rp-doc th{padding:1px 4px!important} .rp-steps td{padding:3px 4px} .rp-doc{font-size:8px} .rp-doc tbody{column-count:1} .rp-seq{font-size:8.5px;padding:5px 8px} .rp-flow .fb{min-width:0;padding:3px 5px} .rp-flow .fb b{font-size:8.5px} .rp-flow .fb small{font-size:7.5px} .rp-flow .fa{flex-basis:54px} .rp-flow .fa span{font-size:7.5px;margin-top:-20px} .rp-ex{font-size:8px} .rp-steps{min-width:0;font-size:9px} .rp-steps td small{font-size:8px} .rp-steps th{font-size:8px} .rp-steps col.c-or{width:120px} .rp-steps col.c-nx{width:120px} .rp-steps col.c-lv{width:52px} .ic{width:15px;height:15px;font-size:9px} .rp-steps tr{break-inside:avoid} td.rs-nx span,td.rs-nx b{font-size:8.5px} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} body{background:#fff} .top,.tabs,.pipe,#attn,#tools,.no-print,#biz,.toast,#scrim,#install,footer,.foot,details{display:none!important} .nb-sec,.nb-tile{box-shadow:none} .nb-tile{break-inside:avoid;padding:8px 10px} .nb-tile b{font-size:18px} .nb-tiles{grid-template-columns:repeat(4,1fr)!important;gap:6px;margin-bottom:8px} .nb-sec{break-inside:auto;padding:8px 10px} .nb-tw{overflow:visible} }
 .btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none;text-align:center} .btn.wa:hover{background:#17834a}
@@ -1257,7 +1257,11 @@ function shipByDay(d, lo) {
 const PAY_LATE = ["Payment overdue", "Balance overdue", "Arrived. Client not paid", "Deposit not paid"];
 /* late = dues from earlier months, plus this month's when the terms already make it late (balance due date passed, arrived unpaid, deposit) */
 const LATE_NOW = ["Balance overdue", "Arrived. Client not paid"];
-const lateOf = (d, a) => { const ym = todayISO().slice(0, 7), l = a && a.label;
+/* the signed terms come first (Bob 30.11.2026): the balance is due on the date the terms give
+   ("Balance due date", else ETA − days before arrival, else arrival − days); the statement months are only used when the terms give no date */
+const termsDueDay = d => { const b = balanceDue(d); if (b != null) return b; const r = dn(d.arrivedOn), k = num(d.balDays); return r != null && isFinite(k) ? r - k : null; };
+const lateOf = (d, a) => { const ym = todayISO().slice(0, 7), l = a && a.label, td = termsDueDay(d), bal = balanceOf(d);
+  if (td != null) return td < T() ? Math.max(0, bal) : (l === "Deposit not paid" ? value(d) * num(d.advPct) : 0);
   return duesBefore(d, ym) + (LATE_NOW.includes(l) ? (dueIn(d, ym) || (duesOf(d).length ? 0 : value(d) - paidOf(d))) : l === "Deposit not paid" ? value(d) * num(d.advPct) : 0); };
 /* copy of documents: 4 days after shipping (shipped date, else the booking's sailing date, else ETA minus the transit time) */
 const DOCS_DAYS = 4, PI_DAYS = 7, PROD_DAYS = 30;   // mill PI within 1 week of signing; production about 1 month after the PI (Bob 30.11.2026)
@@ -1351,6 +1355,15 @@ function reportData(all) {
   const cnt = k => rows.filter(r => r.c.some(x => x.k === k && x.lv < 3)).length;
   /* money, all open offshore orders */
   const orders = deals.filter(d => d.stage === "order" || d.stage === "signed");
+  const sum = (l, f = x => x.v) => l.reduce((o, x) => { if (x.d.cur === "EUR") o.eur += f(x); else o.usd += f(x); return o; }, {usd: 0, eur: 0});
+  /* every open balance, by the signed terms, with where each figure comes from */
+  const termsList = orders.filter(d => balanceOf(d) > 0.5).map(d => {
+    const td = termsDueDay(d), lo = linkedOffer(d), f = [...filesOf(d), ...(lo ? filesOf(lo) : [])], k = num(d.balDays);
+    const rule = dn(d.balanceDue) != null ? `balance due date ${fD(d.balanceDue)}` : dn(d.eta) != null && isFinite(k) ? `ETA ${fD(d.eta)} − ${k} days` : dn(d.arrivedOn) != null && isFinite(k) ? `arrived ${fD(d.arrivedOn)} − ${k} days` : !isFinite(k) ? "terms give no date" : "no ETA yet";
+    const st = td == null ? "na" : td < t ? "late" : td - t <= 14 ? "soon" : "later";
+    return {d, v: balanceOf(d), td, rule, st, days: td == null ? null : td - t, stmt: duesOf(d), signedCopy: f.some(x => x.cat === "signed")};
+  }).sort((a, b) => (a.d.client || "").localeCompare(b.d.client || "") || (a.td ?? 1e9) - (b.td ?? 1e9));
+  const tSum = st => sum(termsList.filter(x => x.st === st));
   const lateList = orders.map(d => ({d, v: lateOf(d, d._a), why: d._a && PAY_LATE.includes(d._a.label) ? `${d._a.label}${d._a.hint ? ` · ${d._a.hint}` : ""}` : "earlier months"})).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const dueList = orders.map(d => ({d, v: d._a && LATE_NOW.includes(d._a.label) ? 0 : dueIn(d, ym)})).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const ym2 = (() => { const [y, m] = ym.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`; })();
@@ -1358,7 +1371,6 @@ function reportData(all) {
   const supOf = d => Object.entries(d.supDues && typeof d.supDues === "object" ? d.supDues : {}).filter(([m, v]) => /^\d{4}-\d{2}$/.test(m) && num(v) > 0).map(([m, v]) => [m, num(v)]);
   const supList = orders.flatMap(d => supOf(d).filter(([m]) => m <= ym2).map(([m, v]) => ({d, m, v}))).sort((a, b) => a.m < b.m ? -1 : 1);
   const noSup = orders.filter(d => !d.supTerms && !supOf(d).length && !isStockDeal(d) && !isArrived(d)).length;
-  const sum = (l, f = x => x.v) => l.reduce((o, x) => { if (x.d.cur === "EUR") o.eur += f(x); else o.usd += f(x); return o; }, {usd: 0, eur: 0});
   const docs = deals.filter(d => d.stage === "order" || d.stage === "signed").map(d => { const lo = linkedOffer(d), f = [...filesOf(d), ...(lo ? filesOf(lo) : [])], has = c => f.some(x => x.cat === c);
     return {d, signed: has("signed"), pi: has("pi"), piNeeded: !isStockDeal(d), shipped: isShipped(d), docs: has("shipping"), arrived: isArrived(d)}; })
     .map(x => ({...x, miss: (!x.signed) + (x.piNeeded && !x.pi && !x.shipped) + (x.shipped && !x.docs)})).filter(x => x.miss > 0)
@@ -1367,7 +1379,7 @@ function reportData(all) {
   const profit = margins.reduce((o, x) => { const v = x.m && x.m.total; if (v) { if (x.d.cur === "EUR") o.eur += v; else o.usd += v; } return o; }, {usd: 0, eur: 0});
   return {rows, urgent: rows.filter(r => r.lv === 1).length, scope, recentN: recent.length, allN: deals.filter(d => !isArrived(d)).length,
     noPI: cnt("pi"), noBook: cnt("book"), noCopy: cnt("copy"), noDocs: cnt("docs"),
-    lateList, dueList, nextList, ym2, supList, noSup, late: sum(lateList), due: sum(dueList), next: sum(nextList), sup: sum(supList),
+    lateList, dueList, nextList, ym2, termsList, tLate: tSum("late"), tSoon: tSum("soon"), tLater: tSum("later"), tNa: tSum("na"), supList, noSup, late: sum(lateList), due: sum(dueList), next: sum(nextList), sup: sum(supList),
     margins, profit, docs, noShipDocs: docs.filter(x => x.shipped && !x.docs).length};
 }
 function reportHTML(all) {
@@ -1380,8 +1392,8 @@ function reportHTML(all) {
     ${tile("No signed mill PI", `${R.noPI} / ${N}`, "PI not attached", R.noPI ? "warn" : "good")}
     ${tile("No booking", `${R.noBook} / ${N}`, "must ship soon or already late", R.noBook ? "warn" : "good")}
     ${tile("Copy of documents missing", `${R.noShipDocs}`, "shipped orders without B/L / documents", R.noShipDocs ? "warn" : "good")}
-    ${tile("Client payments late", esc(both(R.late)), `${R.lateList.length} order${R.lateList.length === 1 ? "" : "s"} · past their due date`, R.late.usd || R.late.eur ? "bad" : "good")}
-    ${tile(`Due in ${fM(ymNow())}`, esc(both(R.due)), `${R.dueList.length} orders`, "warn")}
+    ${tile("Client payments late", esc(both(R.late)), `${R.lateList.length} order${R.lateList.length === 1 ? "" : "s"} · by the signed terms`, R.late.usd || R.late.eur ? "bad" : "good")}
+    ${tile("Due in the next 14 days", esc(both(R.tSoon)), `${R.termsList.filter(x => x.st === "soon").length} orders · by the signed terms`, "warn")}
     ${tile("Profit on these orders", esc(both(R.profit)), `from ${R.margins.filter(x => x.m && x.m.total).length} of ${R.margins.length} orders with a known cost`, "good")}
   </div>`;
   const seg = `<div class="pl-seg rp-seg no-print" role="tablist"><button type="button" data-rall="0" aria-selected="${!S.rAll}">Signed in the last ${REPORT_DAYS} days<small>${R.recentN} orders</small></button><button type="button" data-rall="1" aria-selected="${!!S.rAll}">All open orders<small>${R.allN} not arrived</small></button></div>`;
@@ -1402,12 +1414,18 @@ function reportHTML(all) {
   const docsSec = `<section class="nb-sec"><h3>Documents <small>all open offshore orders with something missing</small></h3><div class="nb-tw"><table class="nb-t rp-doc"><thead><tr><th>Client</th><th>Status</th><th>Signed offer</th><th>Mill PI</th><th>Copy of documents</th></tr></thead><tbody>
     ${R.docs.map(x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.client)}<br><small class="mono">${esc(x.d.ref || "")}</small></td><td>${x.arrived ? "Arrived" : x.shipped ? "On the water" : "Not shipped"}</td><td class="c">${ck(x.signed)}</td><td class="c">${ck(x.pi || x.shipped, !x.piNeeded)}</td><td class="c">${ck(x.docs, !x.shipped)}</td></tr>`).join("") || `<tr><td colspan="5">Nothing missing.</td></tr>`}
     </tbody></table></div><p class="note">Copy of documents = B/L, invoice and packing list (attach them under "B/L or shipping docs"). Mill PI counts as done once the goods have shipped. n/a = not needed yet / goods from our stock.</p></section>`;
+  const sumOf = l => l.reduce((o, x) => { if (x.d.cur === "EUR") o.eur += x.v; else o.usd += x.v; return o; }, {usd: 0, eur: 0});
   const mlist = (l, f) => l.length ? `<div class="nb-tw"><table class="nb-t"><tbody>${l.map(f).join("")}</tbody></table></div>` : `<p class="note">Nothing.</p>`;
   const crow = x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.client)} <small class="mono">${esc(x.d.ref || "")}</small>${x.why ? `<br><small>${esc(x.why)}</small>` : ""}</td><td class="n"><b>${esc(money(x.v, x.d.cur))}</b></td></tr>`;
-  const money3 = `<section class="nb-sec"><h3>Money <small>all open offshore orders</small></h3><div class="rp-money">
-    <h4 class="rp-h4 bad">Client payments late · ${esc(both(R.late))}</h4>${mlist(R.lateList, crow)}
-    <h4 class="rp-h4 warn">Due in ${esc(fM(ymNow()))} · ${esc(both(R.due))}</h4>${mlist(R.dueList, crow)}
-    <h4 class="rp-h4">Expected in ${esc(fM(R.ym2))} · ${esc(both(R.next))}</h4>${mlist(R.nextList, crow)}
+  const money3 = `<section class="nb-sec"><h3>Money <small>all open offshore orders</small></h3>
+    <h4 class="rp-h4">Client money by the signed terms · late ${esc(both(R.tLate))} · due in 14 days ${esc(both(R.tSoon))} · later ${esc(both(R.tLater))}${R.tNa.usd || R.tNa.eur ? ` · no date yet ${esc(both(R.tNa))}` : ""}</h4>
+    ${R.termsList.length ? `<div class="nb-tw"><table class="nb-t rp-terms"><thead><tr><th>Client · order</th><th class="n">Open balance</th><th>Due by the signed terms</th><th>Status</th><th>In the client statement</th><th>Source</th></tr></thead><tbody>${(() => { let last = "", out = "";
+      for (const x of R.termsList) { if (x.d.client !== last) { last = x.d.client; const g = R.termsList.filter(y => y.d.client === last), gl = g.filter(y => y.st === "late");
+          out += `<tr class="rp-cl"><td colspan="6"><b>${esc(last)}</b> · open ${esc(both(sumOf(g)))}${gl.length ? ` · <span class="bad">late ${esc(both(sumOf(gl)))}</span>` : ""}</td></tr>`; }
+        const stt = x.st === "late" ? `<b class="bad">Late ${x.days == null ? "" : -x.days} day${x.days === -1 ? "" : "s"}</b>` : x.st === "soon" ? `<b class="warn">${x.days === 0 ? "Due today" : `Due in ${x.days} day${x.days === 1 ? "" : "s"}`}</b>` : x.st === "later" ? `Due in ${x.days} days` : `<span class="muted">No date yet</span>`;
+        out += `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.ref || x.d._id)}${x.d.paid > 0 ? `<br><small>paid ${esc(money(x.d.paid, x.d.cur))}</small>` : ""}</td><td class="n"><b>${esc(money(x.v, x.d.cur))}</b></td><td>${x.td != null ? `<b>${esc(fDn(x.td))}</b><br>` : ""}<small>${esc(x.rule)}${x.d.terms ? ` · ${esc(String(x.d.terms).slice(0, 60))}` : ""}</small></td><td>${stt}</td><td><small>${x.stmt.length ? x.stmt.map(([m, v]) => `${esc(fM(m))} ${esc(money(v, x.d.cur))}`).join("<br>") : "—"}</small></td><td><small>Terms: ${x.signedCopy ? "signed offer (attached)" : "terms in the app (no signed copy)"}<br>Amount: ${esc(x.d.source || "entered in the app")}</small></td></tr>`; }
+      return out; })()}</tbody></table></div>` : `<p class="note">Nothing owed.</p>`}
+    <p class="note">Late = the date in the signed terms has passed (10 days before arrival for most offshore orders). The statement months are shown for comparison only.</p><div class="rp-money">
     <h4 class="rp-h4">We pay suppliers (until ${esc(fM(R.ym2))}) · ${esc(both(R.sup))}</h4>${mlist(R.supList, x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.supplier || "Supplier")} <small>for ${esc(x.d.client)} ${esc(x.d.ref || "")} · ${esc(fM(x.m))}</small></td><td class="n"><b>${esc(money(x.v, x.d.cur))}</b></td></tr>`)}
     ${R.noSup ? `<p class="note">${R.noSup} open orders have no supplier payment terms yet (add them under Supplier payments).</p>` : ""}</div></section>`;
   return `<div class="page-h"><h2>Daily report</h2><span class="meta">Offshore · live · ${esc(fD(todayISO()))}</span><button type="button" class="btn sm no-print" data-print="1">Download PDF</button></div>
