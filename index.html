@@ -1378,12 +1378,15 @@ function reportData(all) {
     return {d, signed: has("signed"), pi: has("pi"), piNeeded: !isStockDeal(d), shipped: isShipped(d), docs: has("shipping"), arrived: isArrived(d)}; })
     .map(x => ({...x, miss: (!x.signed) + (x.piNeeded && !x.pi && !x.shipped) + (x.shipped && !x.docs)})).filter(x => x.miss > 0)
     .sort((a, b) => (b.shipped && !b.docs) - (a.shipped && !a.docs) || b.miss - a.miss);
-  const margins = scope.map(d => ({d, m: marginOf(d)}));
+  /* margins only on real orders: client signed copy attached AND a signed mill PI (or already shipped) (Bob 30.11.2026) */
+  const isReal = d => { const lo = linkedOffer(d), f = [...filesOf(d), ...(lo ? filesOf(lo) : [])]; return f.some(x => x.cat === "signed") && (f.some(x => x.cat === "pi") || isShipped(d) || isArrived(d)); };
+  const margins = orders.filter(isReal).map(d => ({d, m: marginOf(d)})).sort((a, b) => !!(a.m && a.m.total) - !!(b.m && b.m.total) || (a.d.client || "").localeCompare(b.d.client || ""));
+  const notReal = orders.filter(d => !isReal(d));
   const profit = margins.reduce((o, x) => { const v = x.m && x.m.total; if (v) { if (x.d.cur === "EUR") o.eur += v; else o.usd += v; } return o; }, {usd: 0, eur: 0});
   return {rows, urgent: rows.filter(r => r.lv === 1).length, scope, recentN: recent.length, allN: deals.filter(d => !isArrived(d)).length,
     noPI: cnt("pi"), noBook: cnt("book"), noCopy: cnt("copy"), noDocs: cnt("docs"),
     lateList, dueList, nextList, ym2, termsList, tLate: tSum("late"), tSoon: tSum("soon"), tLater: tSum("later"), tNa: tSum("na"), supList, noSup, late: sum(lateList), due: sum(dueList), next: sum(nextList), sup: sum(supList),
-    margins, profit, docs, noShipDocs: docs.filter(x => x.shipped && !x.docs).length};
+    margins, notReal, profit, docs, noShipDocs: docs.filter(x => x.shipped && !x.docs).length};
 }
 function reportHTML(all) {
   const R = reportData(all);
@@ -1397,7 +1400,7 @@ function reportHTML(all) {
     ${tile("Copy of documents missing", `${R.noShipDocs}`, "shipped orders without B/L / documents", R.noShipDocs ? "warn" : "good")}
     ${tile("Client payments late", esc(both(R.late)), `${R.lateList.length} order${R.lateList.length === 1 ? "" : "s"} · by the signed terms`, R.late.usd || R.late.eur ? "bad" : "good")}
     ${tile("Due in the next 14 days", esc(both(R.tSoon)), `${R.termsList.filter(x => x.st === "soon").length} orders · by the signed terms`, "warn")}
-    ${tile("Profit on these orders", esc(both(R.profit)), `from ${R.margins.filter(x => x.m && x.m.total).length} of ${R.margins.length} orders with a known cost`, "good")}
+    ${tile("Profit on real orders", esc(both(R.profit)), `${R.margins.filter(x => x.m && x.m.total).length} of ${R.margins.length} real orders have a cost · signed + mill PI`, "good")}
   </div>`;
   const seg = `<div class="pl-seg rp-seg no-print" role="tablist"><button type="button" data-rall="0" aria-selected="${!S.rAll}">Signed in the last ${REPORT_DAYS} days<small>${R.recentN} orders</small></button><button type="button" data-rall="1" aria-selected="${!!S.rAll}">All open orders<small>${R.allN} not arrived</small></button></div>`;
   const ICON = {done: "✓", due: "●", late: "!", wait: "○", na: "–"};
@@ -1410,9 +1413,11 @@ function reportHTML(all) {
       <td class="rs-nx rs-${P.next ? P.next.st : "done"}">${nx}${pay ? `<br><span class="pay">${esc(pay.txt)}</span>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="10">No orders in this view.</td></tr>`;
   const mrows = R.margins.map(({d, m}) => { const c = costOf(d), low = m && m.pct < 3;
     return `<tr><td>${esc(d.client)}<br><small class="mono">${esc(d.ref || "")}</small></td><td>${esc(d.product || "")}</td><td class="n">${esc(mt(num(d.qty)))}</td><td class="n">${esc(d.price != null && d.price !== "" ? money(num(d.price), d.cur) : (d.priceNote || "—"))}</td><td class="n">${esc(c.purchase != null && c.purchase !== "" ? money(num(c.purchase), d.cur) : "—")}</td><td class="n ${low ? "bad" : ""}">${m ? `${esc(money(m.mt, d.cur))}<br><small>${m.pct}%</small>` : "—"}</td><td class="n"><b>${m && m.total ? esc(money(m.total, d.cur)) : "—"}</b></td></tr>`; }).join("");
-  const margins = `<section class="nb-sec"><h3>Margins <small>same orders · margin per MT × quantity</small></h3><div class="nb-tw"><table class="nb-t"><thead><tr><th>Client</th><th>Product</th><th>MT</th><th>Sell</th><th>Buy</th><th>Margin / MT</th><th>Profit</th></tr></thead><tbody>${mrows}
+  const margins = `<section class="nb-sec"><h3>Margins <small>all open real orders (signed + mill PI) · margin per MT × quantity</small></h3><div class="nb-tw"><table class="nb-t"><thead><tr><th>Client</th><th>Product</th><th>MT</th><th>Sell</th><th>Buy</th><th>Margin / MT</th><th>Profit</th></tr></thead><tbody>${mrows}
     <tr class="tot"><td colspan="6">Total profit (orders with a known cost)</td><td class="n"><b>${esc(both(R.profit))}</b></td></tr></tbody></table></div>
-    <p class="note">Red = under 3%. "—" = no buying price yet (add it under Supplier and margin).</p></section>`;
+    <p class="note">Only real orders: signed copy + signed mill PI attached. Red = under 3%.</p>
+    ${(() => { const nc = R.margins.filter(x => !(x.m && x.m.total)); return nc.length ? `<p class="note"><b class="bad">Real orders with no supplier cost (${nc.length}):</b> ${nc.map(x => `${esc(x.d.client)} ${esc(x.d.ref || "")} (${esc(briefOf(x.d))})`).join(" · ")} → add the buying price under Supplier and margin.</p>` : ""; })()}
+    ${R.notReal.length ? `<p class="note">Not counted yet (no signed copy or no signed mill PI): ${R.notReal.map(x => `${esc(x.client)} ${esc(x.ref || "")}`).join(" · ")}.</p>` : ""}</section>`;
   const ck = (ok, na) => na ? `<span class="rp-na">n/a</span>` : ok ? `<span class="rp-y">✓</span>` : `<span class="rp-n">✗</span>`;
   const docsSec = `<section class="nb-sec"><h3>Documents <small>all open offshore orders with something missing</small></h3><div class="nb-tw"><table class="nb-t rp-doc"><thead><tr><th>Client</th><th>Status</th><th>Signed offer</th><th>Mill PI</th><th>Copy of documents</th></tr></thead><tbody>
     ${R.docs.map(x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.client)} <small class="mono">${esc(x.d.ref || "")}</small><br><small>${esc(briefOf(x.d))}</small></td><td>${x.arrived ? "Arrived" : x.shipped ? "On the water" : "Not shipped"}</td><td class="c">${ck(x.signed)}</td><td class="c">${ck(x.pi || x.shipped, !x.piNeeded)}</td><td class="c">${ck(x.docs, !x.shipped)}</td></tr>`).join("") || `<tr><td colspan="5">Nothing missing.</td></tr>`}
