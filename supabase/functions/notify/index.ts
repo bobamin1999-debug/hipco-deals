@@ -174,9 +174,9 @@ function noteDay(txt: any, endOfMonth: boolean) {
 const isProdNote = (t: any) => /PRODUC/i.test(String(t || ""));
 /* production in month M -> the booking must be done by the end of month M+1 (Bob 27.11.2026) */
 const endNextMonth = (n: number) => { const x = new Date(n * 864e5); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 2, 0) / 864e5; };
-function shipByDay(d: Deal) {
+function shipByDay(d: Deal, lo?: Deal | null) {
   const s = dn(d.shipBy); if (s != null) return s;
-  const p = dn(d.prodDate); if (p != null) return endNextMonth(p);
+  const p = prodDay(d, lo || null); if (p != null) return endNextMonth(p);
   const pn = d.prodNote || (isProdNote(d.etaNote) ? d.etaNote : ""); if (pn) { const x = noteDay(pn, true); if (x != null) return endNextMonth(x); }
   const e = dn(d.eta); if (e != null) return e - TRANSIT_DAYS;
   const a = isProdNote(d.etaNote) ? null : noteDay(d.etaNote, false); return a != null ? a - TRANSIT_DAYS : null;
@@ -187,7 +187,15 @@ const LATE_NOW = ["Balance overdue", "Arrived. Client not paid"];
 const lateOf = (d: Deal, a: any) => { const ym = todayISO().slice(0, 7), l = a && a.label;
   return duesBefore(d, ym) + (LATE_NOW.includes(l) ? (dueIn(d, ym) || (duesOf(d).length ? 0 : value(d) - (num(d.paid) || 0))) : l === "Deposit not paid" ? value(d) * num(d.advPct) : 0); };
 /* copy of documents: 4 days after shipping (shipped date, else the booking's sailing date, else ETA minus the transit time) */
-const DOCS_DAYS = 4;
+const DOCS_DAYS = 4, PI_DAYS = 7, PROD_DAYS = 30;   // mill PI within 1 week of signing; production about 1 month after the PI (Bob 30.11.2026)
+/* the day the mill signed the PI: "Mill signed PI on", else the day the PI file was attached */
+function piDay(d: Deal, lo: Deal | null) {
+  const x = dn(d.piOn) ?? (lo ? dn(lo.piOn) : null); if (x != null) return x;
+  const f = [...(Array.isArray(d.files) ? d.files : []), ...(lo && Array.isArray(lo.files) ? lo.files : [])].find((f: any) => f.cat === "pi" && f.at);
+  if (!f) return null; const a = typeof f.at === "number" ? f.at : Date.parse(f.at); return isFinite(a) ? Math.floor(a / 864e5) : null;
+}
+/* production day: the date entered from the PI, else PI + 1 month */
+const prodDay = (d: Deal, lo: Deal | null) => { const p = dn(d.prodDate); if (p != null) return p; const q = piDay(d, lo); return q != null ? q + PROD_DAYS : null; };
 function docsDueDay(d: Deal) { const s = dn(d.shippedOn) ?? dn(d.etd) ?? (dn(d.eta) != null ? dn(d.eta)! - TRANSIT_DAYS : null); return s != null ? s + DOCS_DAYS : null; }
 function reportChecks(d: Deal, lo: Deal | null, t: number, a?: any) {
   const files = [...(Array.isArray(d.files) ? d.files : []), ...(lo && Array.isArray(lo.files) ? lo.files : [])];
@@ -196,9 +204,9 @@ function reportChecks(d: Deal, lo: Deal | null, t: number, a?: any) {
   const signed = dn(d.signedOn || (lo && lo.signedOn)), age = signed != null ? t - signed : null;
   const sh = isShipped(d), stock = isStockDeal(d), booked = d.booking === "booked";
   if (!has("signed")) push(2, "copy", "Signed offer copy not attached");
-  if (!stock && !sh && !has("pi")) push(age != null && age > 14 ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`);
+  if (!stock && !sh && !has("pi")) push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`);
   if (!stock && !sh) {
-    const p = dn(d.prodDate), sb = shipByDay(d), left = sb != null ? sb - t : null;
+    const p = dn(d.prodDate), sb = shipByDay(d, lo), left = sb != null ? sb - t : null;
     if (booked) { const e = dn(d.etd); push(e != null && e < t ? 1 : 3, "book", e != null && e < t ? `Booked to sail ${fD(d.etd)} but not shipped yet: get the B/L from the mill` : `Booked${d.vessel ? ` · ${d.vessel}` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""}: waiting for the B/L`); }
     else if (p != null && p < t && (left == null || left >= 0)) push(2, "book", `Production date ${fD(d.prodDate)} passed: confirm with the mill it finished${left != null ? ` · booking due by ${fDn(sb)}` : ""}`);
     else if (left != null && left < 0) push(1, "book", `Booking was due by ${fDn(sb)} and there is none: check with the mill why it hasn't been booked`);
