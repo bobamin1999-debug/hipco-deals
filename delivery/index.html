@@ -383,7 +383,7 @@ details.more .acts{margin-top:10px}
 .srow .ok{color:var(--blue);font-weight:800;font-size:18px}
 .its{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.it{display:inline-flex;gap:8px;align-items:baseline;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;color:var(--fg)}.it b{font-size:12.5px}.it .num{font-weight:600}
 .dseg{flex:0 1 auto}.dseg button[aria-pressed="true"]{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
-.mv{display:flex;gap:4px}
+.mv{display:flex;gap:4px;align-items:center}.chdr{min-width:88px;font:600 13px var(--f-body);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
 .sq{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--c,var(--blue));color:#fff;font:700 12px var(--f-body);margin-inline-end:6px;vertical-align:middle}.sq.big{min-width:30px;height:30px;font-size:15px;margin:0}
 .dcol .sq,.oc1 .sq{background:var(--c);color:#fff;font-size:12px;font-weight:700}
 .loads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
@@ -798,6 +798,14 @@ function renderAdd(){
   h+=stepNext("assign","التالي: اختار الشوفيرية");
   app.innerHTML=h;bindSteps();$("#sAdd")&&($("#sAdd").onclick=()=>openNew());
 }
+async function renumber(list){for(let k=0;k<list.length;k++){const x=list[k];if(x.seq!==k+1){x.seq=k+1;await saveOrder(Object.assign({},x),{seq:k+1},"")}}}
+async function moveSeq(o,dir){const os=openDay().filter(x=>x.driver===o.driver).sort(bySeq),i=os.indexOf(o),j=i+dir;if(i<0||j<0||j>=os.length)return;
+  [os[i],os[j]]=[os[j],os[i]];await renumber(os);render()}
+async function changeDriver(o,dr){if(!o||o.driver===dr)return;const old=o.driver;
+  const lw=loadWarn(dr,loadKg(o),o.id);
+  const seq=Math.max(0,...openDay().filter(x=>x.driver===dr&&x.id!==o.id).map(x=>x.seq||0))+1;
+  await saveOrder(o,{driver:dr,seq,history:hist(o,{s:"driver",label:"الشوفير: "+drv(dr).ar})},lw||(o.orderNo+": "+drv(dr).ar));
+  if(old)await renumber(openDay().filter(x=>x.driver===old&&x.id!==o.id).sort(bySeq));render()}
 function renderAssign(){
   const list=openDay().sort((a,b)=>(a.driver?1:0)-(b.driver?1:0)||String(a.orderNo).localeCompare(String(b.orderNo)));
   const nod=list.filter(o=>!o.driver).length;
@@ -810,10 +818,7 @@ function renderAssign(){
   h+=`<section class="slist">${list.map(o=>lineHTML(o,`<div class="seg dseg" role="group" aria-label="الشوفير">${DRIVERS.map(dv=>`<button type="button" data-asg="${o.id}" data-dr="${dv.id}" aria-pressed="${o.driver===dv.id}" style="--c:${dv.c}"${S.canWrite&&o.status==="warehouse"?"":" disabled"}>${esc(dv.ar)}</button>`).join("")}</div>`,true)).join("")}</section>`;
   h+=stepNext("arrange","التالي: رتّب النقلات",nod?`باقي ${nod} ما إلن شوفير`:"");
   app.innerHTML=h;bindSteps();
-  app.querySelectorAll("[data-asg]").forEach(b=>b.onclick=async()=>{const o=byId(b.dataset.asg),dr=b.dataset.dr;if(!o||o.driver===dr)return;
-    const lw=loadWarn(dr,loadKg(o),o.id);
-    const seq=Math.max(0,...S.orders.filter(x=>x.driver===dr&&x.status!=="delivered"&&x.id!==o.id).map(x=>x.seq||0))+1;
-    await saveOrder(o,{driver:dr,seq,history:hist(o,{s:"driver",label:"الشوفير: "+drv(dr).ar})},lw||(o.orderNo+": "+drv(dr).ar))});
+  app.querySelectorAll("[data-asg]").forEach(b=>b.onclick=()=>changeDriver(byId(b.dataset.asg),b.dataset.dr));
 }
 function renderArrange(){
   const list=openDay();
@@ -824,30 +829,30 @@ function renderArrange(){
   for(const dv of DRIVERS){const os=list.filter(o=>o.driver===dv.id).sort(bySeq);if(!os.length)continue;
     h+=`<section class="slist arr" style="--c:${dv.c}"><h3>${TRUCK_IC}${esc(dv.ar)} <span class="num">${os.length} · ${ton(os.reduce((a,o)=>a+loadKg(o),0))} طن</span></h3>
       ${os.map((o,i)=>`<div class="srow"><span class="sq big">${i+1}</span><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${esc(toTxt(o))}${o.area?" · "+esc(o.area):""} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span>${itemsHTML(o)}</div>
-        ${S.canWrite?`<div class="mv"><button class="btn sm" data-mv="${o.id}" data-d="-1" aria-label="طلّع"${i?"":" disabled"}>▲</button><button class="btn sm" data-mv="${o.id}" data-d="1" aria-label="نزّل"${i<os.length-1?"":" disabled"}>▼</button></div>`:""}</div>`).join("")}</section>`}
+        ${moveCtl(o,i,os.length)}</div>`).join("")}</section>`}
   if(!list.some(o=>o.driver))h+=`<div class="empty">ما في نقلات بشوفير لهاليوم.</div>`;
   h+=stepNext("sheet","التالي: جدول النقلات");
   app.innerHTML=h;bindSteps();
-  app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=async()=>{const o=byId(b.dataset.mv);if(!o)return;
-    const os=openDay().filter(x=>x.driver===o.driver).sort(bySeq),i=os.indexOf(o),j=i+(+b.dataset.d);if(j<0||j>=os.length)return;
-    [os[i],os[j]]=[os[j],os[i]];
-    app.querySelectorAll("[data-mv]").forEach(x=>x.disabled=true);
-    for(let k=0;k<os.length;k++){if(os[k].seq!==k+1){const x=os[k];x.seq=k+1;await saveOrder(Object.assign({},x),{seq:k+1},"")}}
-    render()});
+  bindMoves();
 }
+function bindMoves(){
+  app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const o=byId(b.dataset.mv);if(!o)return;app.querySelectorAll("[data-mv],[data-chdr]").forEach(x=>x.disabled=true);moveSeq(o,+b.dataset.d)});
+  app.querySelectorAll("[data-chdr]").forEach(sel=>sel.onchange=()=>{const o=byId(sel.dataset.chdr);if(!o||!sel.value)return;app.querySelectorAll("[data-mv],[data-chdr]").forEach(x=>x.disabled=true);changeDriver(o,sel.value)});
+}
+const moveCtl=(o,i,n)=>S.canWrite?`<div class="mv"><button class="btn sm" data-mv="${o.id}" data-d="-1" aria-label="طلّع"${i?"":" disabled"}>▲</button><button class="btn sm" data-mv="${o.id}" data-d="1" aria-label="نزّل"${i<n-1?"":" disabled"}>▼</button><select class="chdr" data-chdr="${o.id}" aria-label="نقل لشوفير تاني"${o.status==="warehouse"?"":" disabled"}>${DRIVERS.map(dv=>`<option value="${dv.id}"${dv.id===o.driver?" selected":""}>${esc(dv.ar)}</option>`).join("")}</select></div>`:"";
 function renderSheet(){
   const list=openDay().filter(o=>o.driver);
   let h=dateBar(S.dl&&list.length?`<button class="btn primary" id="bPdf">نزّل PDF</button>`:"");
-  h+=stepHead(4,"جدول النقلات","شيّك عليه، بعدين نزّلو PDF واطبعو أو ابعتو. بعدها بيبلّش شغل ربيع.");
+  h+=stepHead(4,"جدول النقلات","فيك ترتّب النقلات بالأسهم أو تنقلها لشوفير تاني من هون. بعدين نزّل الـ PDF.");
   if(!list.length){h+=`<div class="empty">ما في نقلات لهاليوم.</div>`}
   for(const dv of DRIVERS){const os=list.filter(o=>o.driver===dv.id).sort(bySeq);if(!os.length)continue;
-    h+=`<section class="sheet" style="--c:${dv.c}"><h3>${esc(dv.ar)} <span class="num">${os.length} نقلات · ${ton(os.reduce((a,o)=>a+loadKg(o),0))} طن</span></h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>الأوردر</th><th>الزبون</th><th>لوين</th><th>البضاعة</th><th>المقاس</th><th>غ</th><th>الكمية</th><th>الوزن</th></tr></thead><tbody>
-    ${os.map((o,i)=>{const its=(o.items&&o.items.length?tripItems(o):[{}]);return its.map((it,k)=>`<tr>${k?"":`<td rowspan="${its.length}"><span class="sq">${i+1}</span></td><td rowspan="${its.length}" class="mono">${esc(o.orderNo)}</td><td rowspan="${its.length}"><b>${esc(o.client)}</b></td><td rowspan="${its.length}">${esc(toTxt(o))}${o.area?" · "+esc(o.area):""}</td>`}<td>${esc(it.product||"—")}</td><td class="num">${it.w&&it.l?esc(it.w+"×"+it.l):""}</td><td class="num">${esc(it.gsm||"")}</td><td class="num">${it.qty?esc(kg(it.qty)+" "+uLbl(it.unit)):""}</td><td class="num">${it.qty?kg(itemKg(it))+" kg":""}</td></tr>`).join("")}).join("")}
+    h+=`<section class="sheet" style="--c:${dv.c}"><h3>${esc(dv.ar)} <span class="num">${os.length} نقلات · ${ton(os.reduce((a,o)=>a+loadKg(o),0))} طن</span></h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th>${S.canWrite?"<th>رتّب / الشوفير</th>":""}<th>الأوردر</th><th>الزبون</th><th>لوين</th><th>البضاعة</th><th>المقاس</th><th>غ</th><th>الكمية</th><th>الوزن</th></tr></thead><tbody>
+    ${os.map((o,i)=>{const its=(o.items&&o.items.length?tripItems(o):[{}]);return its.map((it,k)=>`<tr>${k?"":`<td rowspan="${its.length}"><span class="sq">${i+1}</span></td>${S.canWrite?`<td rowspan="${its.length}">${moveCtl(o,i,os.length)}</td>`:""}<td rowspan="${its.length}" class="mono">${esc(o.orderNo)}</td><td rowspan="${its.length}"><b>${esc(o.client)}</b></td><td rowspan="${its.length}">${esc(toTxt(o))}${o.area?" · "+esc(o.area):""}</td>`}<td>${esc(it.product||"—")}</td><td class="num">${it.w&&it.l?esc(it.w+"×"+it.l):""}</td><td class="num">${esc(it.gsm||"")}</td><td class="num">${it.qty?esc(kg(it.qty)+" "+uLbl(it.unit)):""}</td><td class="num">${it.qty?kg(itemKg(it))+" kg":""}</td></tr>`).join("")}).join("")}
     </tbody></table></div></section>`}
   const nod=openDay().filter(o=>!o.driver).length;
   if(nod)h+=`<div class="alert">⚠ ${nod} أوردر ما إلن شوفير، مش بالجدول. <button class="linkbtn" data-goto="assign">ارجع للخطوة 2</button></div>`;
   h+=stepNext("board","التالي: شغل ربيع (التحميل والتسليم)");
-  app.innerHTML=h;bindSteps();
+  app.innerHTML=h;bindSteps();bindMoves();
 }
 
 // ---------- orders list ----------
