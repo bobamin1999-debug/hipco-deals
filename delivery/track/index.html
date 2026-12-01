@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2456A8">
+<link rel="icon" href="../../icons/icon-192.png">
+<title>HIPCO Track</title>
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* Layout: signage header with hazard tape; hero = illustrated HIPCO yard (warehouse, road, client press) where the truck sits at the order's stage; a white "dispatch ticket" card holds the code entry and the shipment. Single light look in HIPCO blue, white and gold. */
+:root{
+  color-scheme:light;
+  --floor:#EDF1F6; --surface:#FFFFFF; --surface-2:#F4F7FB; --line:#D6DEEA; --fg:#17213A; --muted:#5B6780;
+  --blue:#2456A8; --blue-soft:#E4ECF8; --on-blue:#FFFFFF; --gold:#C9A227; --gold-ink:#8A6A0C; --gold-soft:#F7EFD5;
+  --sky:#1A8CC0; --hold:#B3261E; --hold-soft:#FBE7E5;
+  --f-sign:"Barlow Condensed","Readex Pro",Arial,sans-serif;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--floor);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  background-image:linear-gradient(rgba(36,86,168,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(36,86,168,.045) 1px,transparent 1px);background-size:56px 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{background:var(--surface);position:relative}
+.bar::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(-45deg,var(--gold) 0 12px,var(--blue) 12px 24px)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:12px 18px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-inline-end:auto;flex-wrap:wrap}
+.brand b{font-family:var(--f-sign);font-weight:700;font-size:30px;color:var(--blue);letter-spacing:1.5px;line-height:1}
+.brand span{font-size:12px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.lang{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer}
+.lang:hover{border-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hero{background:linear-gradient(#E7EEF9,#F8FAFD);border-bottom:1px solid var(--line)}
+.hero .wrap{padding-block:18px 0}
+.scene{display:block;width:100%;height:auto;max-height:240px}
+.scene .truck{transition:transform 1.6s cubic-bezier(.45,.05,.25,1)}
+@media (prefers-reduced-motion:reduce){.scene .truck{transition:none}}
+.scene .wheel,.scene .stamp,.scene .sheet{transform-box:fill-box;transform-origin:center}
+.scene.s-road:not(.s-hold) .wheel{animation:sc-spin .4s linear infinite}
+.scene.s-loading .fl-load .wheel{animation:sc-spin .8s linear infinite}
+.scene.s-warehouse .fl-shuttle .wheel{animation:sc-spin .9s linear infinite}
+@keyframes sc-spin{to{transform:rotate(360deg)}}
+.scene.s-road:not(.s-hold) .bob{animation:sc-bob .35s ease-in-out infinite alternate}
+@keyframes sc-bob{to{transform:translateY(-1.6px)}}
+.scene .scroll{animation:sc-scroll 9s linear infinite}
+@keyframes sc-scroll{to{transform:translateX(-900px)}}
+.scene .dashes{animation:sc-dash .35s linear infinite}
+@keyframes sc-dash{to{transform:translateX(-46px)}}
+.scene.s-road:not(.s-hold) .speed{animation:sc-fade .5s ease-in-out infinite alternate}
+.scene.s-road.s-hold .speed,.scene.s-road.s-hold .puff{display:none}
+@keyframes sc-fade{from{opacity:.25}to{opacity:1}}
+.scene .puff{animation:sc-puff 1.2s ease-out infinite}
+@keyframes sc-puff{from{transform:translateX(0);opacity:.9}to{transform:translateX(-30px);opacity:0}}
+.scene .fl-shuttle{animation:sc-shuttle 6s ease-in-out infinite}
+@keyframes sc-shuttle{0%,12%{transform:translateX(0)}50%,62%{transform:translateX(96px)}100%{transform:translateX(0)}}
+.scene .fl-load{animation:sc-load 4.5s ease-in-out infinite}
+@keyframes sc-load{0%,8%{transform:translateX(0)}40%,68%{transform:translateX(36px)}100%{transform:translateX(0)}}
+.scene .fl-pallet{animation:sc-lift 4.5s ease-in-out infinite}
+@keyframes sc-lift{0%,40%{transform:translate(0,0);opacity:1}52%{transform:translate(0,-18px);opacity:1}62%{transform:translate(16px,-18px);opacity:0}63%,94%{transform:translate(0,0);opacity:0}100%{opacity:1}}
+.scene .squat{animation:sc-squat 4.5s ease-in-out infinite}
+@keyframes sc-squat{0%,58%,100%{transform:none}63%{transform:translateY(2px)}70%{transform:none}}
+.scene .beacon{animation:sc-blink 1.1s steps(2,jump-none) infinite}
+@keyframes sc-blink{50%{opacity:.15}}
+.scene .stamp{animation:sc-stamp .55s cubic-bezier(.2,1.5,.4,1) 1.5s both}
+@keyframes sc-stamp{from{opacity:0;transform:scale(2.3) rotate(-26deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+.scene .drop{animation:sc-drop .6s ease-out 1.1s both}.scene .drop.d2{animation-delay:1.3s}
+@keyframes sc-drop{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+.scene .sheet{opacity:0;animation:sc-fall 3.3s linear 2s infinite}
+@keyframes sc-fall{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(18px,118px) rotate(220deg);opacity:0}}
+.scene .cone{animation:sc-blink 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}.scene .sheet{display:none}}
+
+.stage{display:flex;justify-content:center;margin-top:-6px}
+.stage span{font-family:var(--f-sign);font-weight:600;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;background:var(--fg);color:var(--surface);padding:4px 14px;border-radius:0 0 8px 8px}
+.ticket{max-width:660px;margin:-2px auto 0;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:0 0 18px 18px;box-shadow:0 18px 40px -24px rgba(23,33,58,.35);padding:22px 22px 24px}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(24px,6vw,30px);margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 16px}
+form.find{display:flex;gap:8px;flex-wrap:wrap}
+form.find input{flex:1 1 220px;min-width:0;font:600 22px var(--f-mono);letter-spacing:3px;text-transform:uppercase;padding:12px 14px;border:2px dashed #B9C6DA;border-radius:12px;background:var(--surface-2);color:var(--fg);direction:ltr;text-align:center}
+form.find input:focus{border-style:solid;border-color:var(--blue);outline:none;background:var(--surface)}
+.btn{border:0;border-radius:12px;padding:12px 24px;font:700 16px var(--f-body);cursor:pointer;background:var(--blue);color:var(--on-blue);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.msg{margin-top:16px;padding:13px 15px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.msg.err{background:var(--hold-soft);border-color:color-mix(in srgb,var(--hold) 30%,var(--line));color:var(--fg)}
+.card{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.head{padding:16px 18px 14px;padding-inline-end:120px;display:grid;gap:4px;border-bottom:1px dashed var(--line);position:relative}
+@media (max-width:520px){.head{padding-inline-end:18px}}
+.so{font:600 13px var(--f-mono);color:var(--muted);direction:ltr;unicode-bidi:isolate;letter-spacing:.5px}
+.client{font-family:var(--f-display);font-size:21px;font-weight:600}
+.dest{color:var(--muted);font-size:14px}
+.bars{position:absolute;inset-inline-end:16px;top:16px;opacity:.85}
+.now{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--blue-soft)}
+.now.hold{background:var(--hold-soft)}
+.now .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--blue);color:var(--on-blue);flex:none}
+.now.hold .ico{background:var(--hold)}
+.now .ico svg{width:24px;height:24px}
+.now small{display:block;color:var(--muted);font-size:12px}
+.now b{font-family:var(--f-display);font-size:20px;font-weight:600}
+.holdnote{font-size:14px;color:var(--hold);margin-top:2px}
+.steps{list-style:none;margin:0;padding:18px 18px 6px;display:grid}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;position:relative;padding-bottom:18px}
+.step::before{content:"";position:absolute;inset-inline-start:13px;top:26px;bottom:0;width:2px;background:repeating-linear-gradient(var(--line) 0 5px,transparent 5px 9px)}
+.step:last-child::before{display:none}
+.step.done::before{background:var(--blue)}
+.dot{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+.dot svg{width:14px;height:14px}
+.step.done .dot{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.step.cur .dot{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 4px rgba(201,162,39,.18)}
+.step .t{font-weight:600;padding-top:3px}
+.step:not(.done):not(.cur) .t{color:var(--muted);font-weight:500}
+.step time{font-size:12.5px;color:var(--muted);padding-top:5px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.partial{margin:0 18px 12px;background:#F7EFD5;color:#8A6A0C;border-radius:12px;padding:10px 14px;display:grid;gap:2px}.partial b{font-size:15px}.partial span{font-size:13px}
+.parts{padding:8px 18px 14px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.parts h2{font-family:var(--f-display);font-size:15px;font-weight:600;margin:6px 0 2px;display:flex;gap:10px;align-items:baseline}.parts h2 span{font-size:13px;color:var(--muted);font-weight:500}
+.part{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;background:var(--surface-2);border-radius:10px;padding:9px 12px;font-size:14px}
+.part.ph{background:var(--hold-soft)}.part .pd{color:var(--muted);font-size:13px}.part .n{direction:ltr;unicode-bidi:isolate}
+.part time{font-size:12px;color:var(--muted);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.pp{justify-self:start;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pp.s-warehouse{background:#EAEEF4;color:#66748C}.pp.s-loading{background:var(--gold-soft);color:var(--gold-ink)}.pp.s-road{background:#E0F1FA;color:var(--sky)}.pp.s-delivered{background:var(--blue-soft);color:var(--blue)}.pp.s-hold{background:var(--hold-soft);color:var(--hold)}
+@media (max-width:520px){.part{grid-template-columns:auto 1fr}.part .pd,.part time{grid-column:span 2}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;padding:14px 18px;border-top:1px dashed var(--line)}
+.facts div{min-width:0}
+.facts small{display:block;font-size:12px;color:var(--muted)}
+.facts b{font-weight:600;overflow-wrap:anywhere}
+.goods{padding:6px 18px 16px;border-top:1px dashed var(--line)}
+.goods h2{font-family:var(--f-display);font-size:15px;font-weight:600;margin:12px 0 8px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:start;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;text-align:end}
+th.n{text-align:end}
+tfoot td{font-weight:700;border-bottom:0}
+.foot{padding:12px 18px;background:var(--surface-2);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.foot span{direction:ltr;unicode-bidi:isolate}
+footer{padding-block:28px 36px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (max-width:520px){.facts{grid-template-columns:1fr 1fr}.step{grid-template-columns:28px 1fr}.step time{grid-column:2;padding-top:0}.ticket{padding:18px 16px 20px}.bars{display:none}}
+</style>
+
+<header class="bar"><div class="wrap">
+  <div class="brand"><b>HIPCO</b><span>Hammoud International Paper Co.</span></div>
+  <button class="lang" id="lang" type="button">English</button>
+</div></header>
+<section class="hero"><div class="wrap"><div id="sceneBox"></div></div></section>
+<div class="stage"><span id="stageLbl">HIPCO · Beirut</span></div>
+<main class="wrap">
+ <div class="ticket">
+  <h1 id="t-title">تتبّع بضاعتك</h1>
+  <p class="lead" id="t-lead">اكتب رمز التتبّع اللي وصلك من HIPCO لتشوف وين صارت بضاعتك.</p>
+  <form class="find" id="find" autocomplete="off">
+    <input id="code" inputmode="text" maxlength="14" placeholder="XXXXX-XXXXX" aria-label="Tracking code" spellcheck="false">
+    <button class="btn" id="go" type="submit">تتبّع</button>
+  </form>
+  <div class="hint" id="t-hint">الرمز مؤلف من 10 أحرف وأرقام، مثل K5FUK-3RHUS</div>
+  <div id="out" aria-live="polite"></div>
+ </div>
+</main>
+<footer><span id="t-foot">HIPCO · Hammoud International Paper Co. · Beirut</span></footer>
+
+<script>
+/* HIPCO yard scene. Each stage has its own living animation; CSS for it lives in SCENE_CSS. */
+const SCENE_X={warehouse:330,loading:330,road:350,delivered:540};
+function sceneStack(x,y,w,h,kind){
+  const paper=kind!=="board",fill=paper?"#FFFFFF":"#E8DFCC",ln=paper?"#D3DDEC":"#CDBF9F",edge=paper?"#AFBFD8":"#B9A57E";
+  let s=`<rect x="${x}" y="${y+h-7}" width="${w}" height="7" fill="#C49A55"/><rect x="${x+3}" y="${y+h-3}" width="6" height="3" fill="#8F6B32"/><rect x="${x+w/2-3}" y="${y+h-3}" width="6" height="3" fill="#8F6B32"/><rect x="${x+w-9}" y="${y+h-3}" width="6" height="3" fill="#8F6B32"/>`;
+  s+=`<rect x="${x+2}" y="${y}" width="${w-4}" height="${h-7}" fill="${fill}" stroke="${edge}" stroke-width="1"/>`;
+  for(let yy=y+5;yy<y+h-8;yy+=5)s+=`<line x1="${x+3}" x2="${x+w-3}" y1="${yy}" y2="${yy}" stroke="${ln}" stroke-width="1"/>`;
+  return s+`<rect x="${x+w/2-1.5}" y="${y}" width="3" height="${h-7}" fill="#2456A8" opacity=".55"/>`;
+}
+function sceneWheel(cx,cy,r){return `<g class="wheel"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1E2738"/><circle cx="${cx}" cy="${cy}" r="${r*.42}" fill="#C9D3E3"/><line x1="${cx-r*.42}" x2="${cx+r*.42}" y1="${cy}" y2="${cy}" stroke="#1E2738" stroke-width="1.6"/><line x1="${cx}" x2="${cx}" y1="${cy-r*.42}" y2="${cy+r*.42}" stroke="#1E2738" stroke-width="1.6"/></g>`}
+function sceneForklift(x,pallet,palletCls){ // forklift facing right, ground at 175
+  let s=`<g transform="translate(${x},0)"><rect x="0" y="140" width="34" height="24" rx="3" fill="#C9A227"/><rect x="5" y="122" width="17" height="18" fill="none" stroke="#1E2738" stroke-width="3"/><rect x="2" y="132" width="8" height="8" fill="#1E2738" opacity=".25"/>
+  <rect x="34" y="112" width="4" height="56" fill="#1E2738"/>${sceneWheel(8,166,7)}${sceneWheel(27,167,6)}`;
+  s+=`<g class="${palletCls||""}"><rect x="38" y="160" width="22" height="3" fill="#1E2738"/>${pallet?sceneStack(36,132,30,28,"paper"):""}</g>`;
+  return s+`</g>`;
+}
+function sceneTruck(stage,hold){
+  let s=`<g class="${stage==="road"?"bob":stage==="loading"?"squat":""}"><rect x="0" y="108" width="156" height="56" rx="3" fill="#FFFFFF" stroke="#AFBFD8" stroke-width="1.5"/>`;
+  s+=`<rect x="0" y="146" width="156" height="7" fill="#C9A227"/><rect x="10" y="118" width="62" height="14" rx="2" fill="#2456A8"/>`;
+  s+=`<text x="41" y="129" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Barlow Condensed,Arial,sans-serif">HIPCO</text>`;
+  s+=`<path d="M156 122h30l16 20v22h-46z" fill="#2456A8"/><path d="M164 127h19l11 14h-30z" fill="#CFE0F7"/><rect x="198" y="154" width="8" height="6" fill="#C9A227"/>`;
+  if(stage==="loading")s+=`<rect x="0" y="110" width="5" height="52" fill="#E4ECF8"/>`;
+  if(hold)s+=`<rect x="170" y="116" width="10" height="6" rx="2" fill="#F2A33A" class="beacon"/>`;
+  s+=`</g>`;
+  for(const cx of [30,118,182])s+=sceneWheel(cx,166,11);
+  if(stage==="road")s+=`<g class="speed" stroke="#9FB2D0" stroke-width="2.5" stroke-linecap="round"><line x1="-14" x2="-44" y1="122" y2="122"/><line x1="-10" x2="-30" y1="136" y2="136"/><line x1="-16" x2="-52" y1="150" y2="150"/></g>`
+    +`<g class="puff"><circle cx="-6" cy="160" r="5" fill="#D5DDEA"/><circle cx="-16" cy="156" r="7" fill="#E3E9F3"/></g>`;
+  return s;
+}
+function sceneSkyline(){
+  let s="";const B=[[20,70],[70,50],[110,90],[170,60],[215,80],[290,45],[330,95],[400,62],[450,75],[520,55],[565,88],[640,50],[690,70],[760,92],[830,58]];
+  for(const [x,h] of B){s+=`<rect x="${x}" y="${175-h-10}" width="${36+(h%17)}" height="${h}" fill="${h>80?"#D9E3F2":"#E6ECF6"}"/>`;
+    for(let wy=175-h;wy<160;wy+=14)s+=`<rect x="${x+7}" y="${wy}" width="7" height="6" fill="#F7FAFE"/><rect x="${x+20}" y="${wy}" width="7" height="6" fill="#F7FAFE"/>`}
+  for(const x of [55,250,480,700]){s+=`<rect x="${x}" y="128" width="3" height="47" fill="#B9C6DA"/><rect x="${x-8}" y="126" width="14" height="4" rx="2" fill="#B9C6DA"/>`}
+  for(const x of [150,380,600,860]){s+=`<rect x="${x}" y="150" width="4" height="25" fill="#A9B7CC"/><circle cx="${x+2}" cy="144" r="13" fill="#C7D3E5"/>`}
+  return s;
+}
+function sceneSVG(stage,hold,from){
+  stage=SCENE_X[stage]!=null?stage:"warehouse";
+  const W=900;
+  let s=`<svg class="scene s-${stage}${hold?" s-hold":""}" viewBox="0 0 ${W} 215" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7EEF9"/><stop offset="1" stop-color="#F8FAFD"/></linearGradient></defs>`;
+  s+=`<rect width="${W}" height="215" fill="url(#skyG)"/>`;
+  if(stage==="road"){
+    s+=`<g class="${hold?"":"scroll"}">${sceneSkyline()}<g transform="translate(${W},0)">${sceneSkyline()}</g></g>`;
+  }else{
+    // client press
+    s+=`<rect x="690" y="78" width="200" height="97" fill="#F2F5FA" stroke="#C5D0E2"/><path d="M690 78l25-26v26l25-26v26l25-26v26l25-26v26l25-26v26l25-26v26l25-26v26l25-26v26" fill="#DCE5F3" stroke="#C5D0E2"/>`;
+    for(let i=0;i<4;i++)s+=`<rect x="${708+i*44}" y="98" width="28" height="22" fill="${stage==="delivered"?"#FCE9A8":"#CFE0F7"}" stroke="#B4C6E3"/>`;
+    s+=`<rect x="836" y="132" width="40" height="43" fill="#E3E9F3" stroke="#C5D0E2"/>`;
+    // warehouse
+    s+=`<rect x="12" y="52" width="296" height="123" fill="#FFFFFF" stroke="#C5D0E2"/><path d="M2 54L160 14L318 54z" fill="#2456A8"/><rect x="2" y="52" width="316" height="7" fill="#C9A227"/>`;
+    s+=`<rect x="34" y="78" width="168" height="97" fill="#E8EEF7"/>`;
+    for(const px of [38,92,146,196])s+=`<rect x="${px}" y="80" width="4" height="95" fill="#2456A8"/>`;
+    for(const by of [110,142])s+=`<rect x="38" y="${by}" width="162" height="4" fill="#C9A227"/>`;
+    [[44,84,"p"],[98,88,"b"],[150,86,"p"],[44,118,"b"],[98,116,"p"],[150,120,"b"]].forEach(([x,y,k])=>{s+=sceneStack(x,y,44,(k==="p"?26:22)+(y%3),k==="b"?"board":"paper")});
+    if(stage!=="warehouse")[[44,150,"p"],[98,152,"p"],[150,150,"b"]].forEach(([x,y,k])=>{s+=sceneStack(x,y,44,24,k==="b"?"board":"paper")});
+    s+=`<rect x="214" y="92" width="80" height="83" fill="#EEF2F8" stroke="#C5D0E2"/>`;
+    for(let y=98;y<175;y+=7)s+=`<line x1="214" x2="294" y1="${y}" y2="${y}" stroke="#D5DDEA"/>`;
+  }
+  // ground + road
+  s+=`<rect x="0" y="175" width="${W}" height="40" fill="#DCE3EE"/><rect x="0" y="175" width="${W}" height="3" fill="#C9D3E3"/>`;
+  s+=`<g class="${stage==="road"&&!hold?"dashes":""}">`;for(let x=10;x<W+60;x+=46)s+=`<rect x="${x}" y="194" width="24" height="3" fill="#C9A227"/>`;s+=`</g>`;
+  if(stage==="warehouse"){
+    s+=sceneStack(222,140,40,35,"paper")+sceneStack(266,146,40,29,"board");
+    s+=`<g class="fl-shuttle">${sceneForklift(40,true)}</g>`;
+    s+=`<g transform="translate(238,64)"><rect width="68" height="18" rx="3" fill="#17213A"/><circle cx="10" cy="9" r="4" fill="#C9A227" class="beacon"/><text x="40" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Barlow Condensed,Arial,sans-serif">IN STOCK</text></g>`;
+  }
+  if(stage==="loading"){
+    s+=sceneStack(226,146,40,29,"board");
+    s+=`<g class="fl-load">${sceneForklift(234,true,"fl-pallet")}</g>`;
+  }
+  if(stage==="delivered"){
+    s+=`<g class="drop">${sceneStack(752,140,44,35,"paper")}</g><g class="drop d2">${sceneStack(800,146,40,29,"board")}</g>`;
+    for(let i=0;i<6;i++)s+=`<rect class="sheet" style="animation-delay:${(i*0.55).toFixed(2)}s" x="${700+i*28}" y="40" width="12" height="9" fill="#FFFFFF" stroke="#9FB4D6"/>`;
+  }
+  const x=SCENE_X[stage],fx=SCENE_X[from]!=null?SCENE_X[from]:x;
+  s+=`<g class="truck" data-x="${x}" style="transform:translateX(${fx}px)">${sceneTruck(stage,hold)}</g>`;
+  if(stage==="delivered")s+=`<g transform="translate(600,26)"><g class="stamp"><rect x="0" y="0" width="150" height="46" rx="6" fill="rgba(255,255,255,.85)" stroke="#2456A8" stroke-width="3.5"/><rect x="5" y="5" width="140" height="36" rx="4" fill="none" stroke="#2456A8" stroke-width="1.2"/><path d="M16 23l7 7 13-14" fill="none" stroke="#C9A227" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="96" y="30" text-anchor="middle" font-size="18.5" font-weight="700" fill="#2456A8" font-family="Barlow Condensed,Arial,sans-serif" letter-spacing="1.5">DELIVERED</text></g></g>`;
+  if(hold)s+=`<g transform="translate(${x+222},0)" class="cone"><path d="M0 175l9-30h6l9 30z" fill="#E0613A"/><rect x="4" y="157" width="16" height="4" fill="#FFFFFF"/><rect x="-3" y="173" width="30" height="4" fill="#B3261E"/></g>`;
+  return s+`</svg>`;
+}
+function sceneAnimate(root){
+  const g=root&&root.querySelector(".scene .truck");if(!g)return;
+  const to=+g.dataset.x;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translateX(${to}px)`}));
+}
+
+const TRK_ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function trkNorm(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function trkNew(){const b=new Uint8Array(10);crypto.getRandomValues(b);return [...b].map(x=>TRK_ALPHA[x%32]).join("")}
+function trkFmt(c){c=trkNorm(c);return c.slice(0,5)+"-"+c.slice(5)}
+const b64e=u=>{let s="";u=new Uint8Array(u);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function trkDerive(code){
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey("raw",enc.encode(trkNorm(code)),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode("HIPCO-TRACK-v1"),iterations:120000},base,384));
+  const id=[...bits.slice(0,12)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const key=await crypto.subtle.importKey("raw",bits.slice(16,48),"AES-GCM",false,["encrypt","decrypt"]);
+  return {id,key};
+}
+async function trkSeal(code,obj){
+  const {id,key}=await trkDerive(code);const iv=new Uint8Array(12);crypto.getRandomValues(iv);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  return {id,iv:b64e(iv),ct:b64e(ct)};
+}
+async function trkOpen(code,map){
+  const {id,key}=await trkDerive(code);const e=map&&map[id];if(!e)return null;
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},key,b64d(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+(function(){
+"use strict";
+const I={
+ ar:{dir:"rtl",lang:"English",title:"تتبّع بضاعتك",lead:"اكتب رمز التتبّع اللي وصلك من HIPCO لتشوف وين صارت بضاعتك.",go:"تتبّع",hint:"الرمز مؤلف من 10 أحرف وأرقام، مثل K5FUK-3RHUS",
+   busy:"عم نفتّش…",notfound:"ما لقينا طلبية بهالرمز. تأكد من الرمز، أو اسأل مندوبك بـ HIPCO.",short:"الرمز لازم يكون 10 أحرف وأرقام.",neterr:"ما قدرنا نحمّل معلومات التتبّع هلّق. جرّب بعد شوي.",
+   now:"وضع الطلبية الحالي",order:"رقم الأوردر",to:"التسليم",client:"عند الزبون",press:"عند المطبعة",other:"",area:"المنطقة",planned:"تاريخ التسليم",driver:"الشوفير",rcv:"استلمها",
+   goods:"البضاعة",prod:"النوع",size:"المقاس",gsm:"غ/م²",qty:"الكمية",wt:"الوزن",total:"المجموع",upd:"آخر تحديث للطلبية",sync:"آخر مزامنة",hold:"الطلبية متوقفة مؤقتاً",parts:"الشحنات",part:"شحنة",of:"من",arrived:"وصلت",got:"استلمت",left:"الباقي",dlv:"استلمت",rem:"باقي",drops:"التسليمات",drop:"تسليم",trip:"بهالنقلة",later:"الباقي بنقلة تانية",
+   st:{warehouse:"بالمستودع",loading:"عم تتحمّل",road:"على الطريق",delivered:"وصلت"},
+   dr:{nidal:"نضال",atwi:"عطوة",shahla:"رحال",pickup:"سيارة الزبون"},R:"رزمة",F:"ورقة",KG:"كغ"},
+ en:{dir:"ltr",lang:"عربي",title:"Track your order",lead:"Enter the tracking code HIPCO sent you to see where your goods are.",go:"Track",hint:"The code has 10 letters and numbers, like K5FUK-3RHUS",
+   busy:"Searching…",notfound:"No order matches this code. Check the code, or ask your HIPCO sales contact.",short:"The code must be 10 letters and numbers.",neterr:"Tracking information couldn't load right now. Try again in a moment.",
+   now:"Current status",order:"Order no.",to:"Delivery",client:"At the client",press:"At the printing press",other:"",area:"Area",planned:"Delivery date",driver:"Driver",rcv:"Received by",
+   goods:"Goods",prod:"Product",size:"Size",gsm:"g/m²",qty:"Quantity",wt:"Weight",total:"Total",upd:"Order last updated",sync:"Last sync",hold:"Order is on hold",parts:"Shipments",part:"Truck",of:"of",arrived:"delivered",got:"Received",left:"remaining",dlv:"Received",rem:"Left",drops:"Deliveries",drop:"Delivery",trip:"On this trip",later:"the rest on a later trip",
+   st:{warehouse:"In warehouse",loading:"Loading",road:"On the way",delivered:"Delivered"},
+   dr:{nidal:"Nidal",atwi:"Atwi",shahla:"Rahhal",pickup:"Client's truck"},R:"reams",F:"sheets",KG:"kg"}
+};
+const STEPS=["warehouse","loading","road","delivered"];
+const DLV_URL="https://lkgvghqvtkbqrovfohqe.supabase.co",DLV_KEY="sb_publishable_8SdHt5bwnaqy-AUJont3wA_JxEEXm2O";
+let sceneAt="warehouse";
+function drawScene(st,hold){const box=document.getElementById("sceneBox");box.innerHTML=sceneSVG(st,hold,sceneAt);sceneAnimate(box);sceneAt=st;
+  const lb=document.getElementById("stageLbl");lb.textContent=st&&last?(I[L].st[st]+(hold?" · "+I[L].hold:"")):"HIPCO · Beirut"}
+const ICON={
+ warehouse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9l9-5 9 5v11H3z"/><path d="M8 20v-7h8v7"/></svg>',
+ loading:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="13" width="16" height="7"/><rect x="7" y="6" width="10" height="7"/><path d="M12 2v3"/></svg>',
+ road:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+ delivered:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ hold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>'
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let L="ar",last=null,DATA=null;
+try{const s=localStorage.getItem("hipco-trk-lang");if(s==="en"||s==="ar")L=s}catch(e){}
+const p2=n=>String(n).padStart(2,"0");
+function dt(s,withTime){if(!s)return "";const d=new Date(s);if(isNaN(d))return "";return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()+(withTime?"  "+p2(d.getHours())+":"+p2(d.getMinutes()):"")}
+function dOnly(s){if(!s)return "";const [y,m,d]=String(s).split("-");return d&&m&&y?d+"/"+m+"/"+y:""}
+const kg=n=>Math.round(+n||0).toLocaleString("en-US");
+function applyLang(){
+  const t=I[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;document.body.dir=t.dir;
+  $("#lang").textContent=t.lang;$("#t-title").textContent=t.title;$("#t-lead").textContent=t.lead;$("#go").textContent=t.go;$("#t-hint").textContent=t.hint;
+  if(last)render(last);
+}
+$("#lang").onclick=()=>{L=L==="ar"?"en":"ar";try{localStorage.setItem("hipco-trk-lang",L)}catch(e){}applyLang();if($("#out").dataset.msg)msg($("#out").dataset.msg,$("#out").dataset.err==="1")};
+function msg(key,err){const o=$("#out");o.dataset.msg=key;o.dataset.err=err?"1":"";o.innerHTML=`<div class="msg${err?" err":""}">${esc(I[L][key])}</div>`;last=null}
+async function loadData(){
+  if(DATA)return DATA;
+  const r=await fetch("track.json?ts="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("http "+r.status);
+  DATA=await r.json();return DATA;
+}
+async function find(code){
+  const n=trkNorm(code);
+  if(n.length!==10){msg("short",true);return}
+  const b=$("#go");b.disabled=true;$("#out").innerHTML=`<div class="msg">${esc(I[L].busy)}</div>`;
+  try{
+    const {id}=await trkDerive(n);
+    const r=await fetch(DLV_URL+"/rest/v1/rpc/dlv_track_get",{method:"POST",headers:{apikey:DLV_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_id:id})});
+    if(!r.ok)throw new Error("http "+r.status);
+    const e=await r.json();const data={o:e&&e.ct?{[id]:{iv:e.iv,ct:e.ct}}:{},at:e&&e.at};
+    const rec=await trkOpen(n,data.o||{}).catch(()=>null);
+    if(!rec){msg("notfound",true);return}
+    rec._sync=data.at;last=rec;$("#out").dataset.msg="";
+    try{localStorage.setItem("hipco-trk-code",n)}catch(e){}
+    render(rec);
+  }catch(e){msg("neterr",true)}
+  finally{b.disabled=false}
+}
+function barsSVG(t){let x=0,s="",h=0;const str=String(t||"");for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+  for(let i=0;i<26;i++){h=(h*1103515245+12345)>>>0;const w=1+(h>>>16)%3;if(i%2===0)s+=`<rect x="${x}" y="0" width="${w}" height="26" fill="#17213A"/>`;x+=w+1}
+  return `<svg class="bars" width="${x}" height="26" viewBox="0 0 ${x} 26" aria-hidden="true">${s}</svg>`}
+function render(r){
+  const t=I[L],st=STEPS.includes(r.s)?r.s:"warehouse",idx=STEPS.indexOf(st),tl=r.tl||{};
+  const destType=r.t==="press"?t.press:r.t==="client"?t.client:t.other;
+  let h=`<article class="card">
+   <div class="head">${barsSVG(r.o)}<span class="so">${esc(t.order)} · ${esc(r.o)}</span><span class="client">${esc(r.c)}</span>
+     <span class="dest">${esc(destType)}${destType&&r.d?": ":""}${esc(r.d||"")}${r.a?" · "+esc(r.a):""}</span></div>
+   <div class="now${r.hd?" hold":""}"><span class="ico">${r.hd?ICON.hold:ICON[st]}</span>
+     <div><small>${esc(t.now)}</small><b>${esc(r.hd?t.hold:t.st[st])}</b>${r.hd?`<div class="holdnote">${esc(r.hd)}</div>`:""}</div></div>
+   <ol class="steps">`;
+  STEPS.forEach((s,i)=>{
+    const cls=i<idx||(i===idx&&st==="delivered")?"done":i===idx?"cur":"";
+    h+=`<li class="step ${cls}"><span class="dot">${cls==="done"?ICON.delivered:""}</span><span class="t">${esc(t.st[s])}</span><time>${esc(i<=idx?dt(tl[s],true):"")}</time></li>`;
+  });
+  h+=`</ol>`;
+  if(Array.isArray(r.parts)&&r.parts.length>1){const N=r.parts.length,done=r.parts.filter(p=>p.s==="delivered").length;
+    h+=`<div class="parts"><h2>${esc(t.parts)} <span>${done} ${esc(t.of)} ${N} ${esc(t.arrived)}</span></h2>`;
+    for(const p of r.parts){const ps=STEPS.includes(p.s)?p.s:"warehouse",when=(p.tl||{})[ps];
+      h+=`<div class="part${p.hd?" ph":""}"><b>${esc(t.part)} ${p.n}/${N}</b><span class="pp s-${p.hd?"hold":ps}">${esc(p.hd?t.hold:t.st[ps])}</span><span class="pd">${esc((p.dr&&t.dr[p.dr])||"")}${p.kg?` · <span class="n">${esc(kg(p.kg))} kg</span>`:""}</span><time>${esc(dt(when,true))}</time></div>`}
+    h+=`</div>`}
+  if(Array.isArray(r.dp)&&r.dp.length&&st!=="delivered"&&r.it&&r.it.length){
+    const one=r.it.length===1,i0=r.it[0];
+    const line=one?`${t.got} ${kg(i0[7]||0)} ${t.of} ${kg(i0[4])} ${t[i0[5]]||""} · ${t.left} ${kg(Math.max(0,(+i0[4]||0)-(+i0[7]||0)))}`:`${t.got} ${kg((r.kg||0)-(r.rk||0))} ${t.of} ${kg(r.kg||0)} kg · ${t.left} ${kg(r.rk||0)} kg`;
+    h+=`<div class="partial"><b>${esc(line)}</b><span>${esc(t.st[st])}</span></div>`}
+  if(Array.isArray(r.tq)&&st!=="delivered"&&r.it&&r.it.length){
+    const q=r.it.map((it,i)=>+r.tq[i]?`${kg(r.tq[i])} ${t[it[5]]||""}`:"").filter(Boolean).join(" + ");
+    h+=`<div class="partial"><b>${esc(t.trip)}: ${esc(q)}</b><span>${esc(t.later)}${r.rk?` · ${esc(kg(r.rk))} kg ${esc(t.left)}`:""}</span></div>`}
+  if(Array.isArray(r.dp)&&r.dp.length){
+    h+=`<div class="parts"><h2>${esc(t.drops)}</h2>`;
+    r.dp.forEach((p,k)=>{const q=(r.it||[]).map((it,i)=>+((p.q||[])[i])?`${kg(p.q[i])} ${t[it[5]]||""}`:"").filter(Boolean).join(" + ");
+      h+=`<div class="part"><b>${esc(t.drop)} ${k+1}</b><span></span><span class="pd">${esc(q)}${p.rb?" · "+esc(p.rb):""}</span><time>${esc(dt(p.at,true))}</time></div>`});
+    h+=`</div>`}
+  h+=`<div class="facts">
+     <div><small>${esc(t.planned)}</small><b>${esc(dOnly(r.pd)||"—")}</b></div>
+     ${r.parts&&r.parts.length>1?"":`<div><small>${esc(t.driver)}</small><b>${esc((r.dr&&t.dr[r.dr])||"—")}</b></div>`}
+     ${r.rb?`<div><small>${esc(t.rcv)}</small><b>${esc(r.rb)}</b></div>`:""}
+   </div>`;
+  const HD=Array.isArray(r.dp)&&r.dp.length>0;
+  if(r.it&&r.it.length){
+    h+=`<div class="goods"><h2>${esc(t.goods)}</h2><div class="tbl"><table><thead><tr><th>${esc(t.prod)}</th><th>${esc(t.size)}</th><th class="n">${esc(t.gsm)}</th><th class="n">${esc(t.qty)}</th>${HD?`<th class="n">${esc(t.dlv)}</th><th class="n">${esc(t.rem)}</th>`:""}<th class="n">${esc(t.wt)}</th></tr></thead><tbody>`;
+    for(const it of r.it){const [p,w,l,g,q,u,k,dq]=it;
+      h+=`<tr><td>${esc(p||"—")}</td><td class="n">${w&&l?esc(w+" × "+l):"—"}</td><td class="n">${esc(g||"")}</td><td class="n">${q!=null&&q!==""?esc(kg(q)+" "+(t[u]||"")):""}</td>${HD?`<td class="n">${esc(kg(dq||0))}</td><td class="n"><b>${esc(kg(Math.max(0,(+q||0)-(+dq||0))))}</b></td>`:""}<td class="n">${k?esc(kg(k)+" kg"):""}</td></tr>`}
+    h+=`</tbody>${r.kg?`<tfoot><tr><td colspan="${HD?6:4}">${esc(t.total)}</td><td class="n">${esc(kg(r.kg))} kg</td></tr></tfoot>`:""}</table></div></div>`;
+  }
+  h+=`<div class="foot">${r.u?`<div>${esc(t.upd)}: <span>${esc(dt(r.u,true))}</span></div>`:""}${r._sync?`<div>${esc(t.sync)}: <span>${esc(dt(r._sync,true))}</span></div>`:""}</div></article>`;
+  $("#out").innerHTML=h;
+  drawScene(st,!!r.hd);
+}
+const inp=$("#code");
+inp.addEventListener("input",()=>{const n=trkNorm(inp.value).slice(0,10);const f=n.length>5?n.slice(0,5)+"-"+n.slice(5):n;if(inp.value!==f)inp.value=f});
+$("#find").addEventListener("submit",e=>{e.preventDefault();find(inp.value)});
+document.getElementById("sceneBox").innerHTML=sceneSVG("warehouse",false,"warehouse");
+applyLang();
+try{const c=localStorage.getItem("hipco-trk-code");if(c&&c.length===10){inp.value=trkFmt(c);find(c)}}catch(e){}
+})();
+</script>
+
+</body>
+</html>

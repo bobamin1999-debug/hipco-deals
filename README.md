@@ -4,6 +4,10 @@ HIPCO's deal tracker as a phone app (installs from the browser with "Add to Home
 Two separate businesses: **Beirut** and **Offshore**. The app opens on "Which business?" (Beirut back since 13.11.2026; inquiries dropped Nov 2026). Tabs: **Today · This week · Offers · Clients · Shipments · Prices**.
 Tap a deal to see its progress, documents and details. Built and operated by Claude for Bob (Ibrahim Amin).
 
+## Also in this repository
+
+- `delivery/`: **HIPCO Delivery**, the delivery-orders app (see `delivery/README.md`). Same Supabase project, separate tables and team list.
+
 ## How it works
 
 | Part | Where | Notes |
