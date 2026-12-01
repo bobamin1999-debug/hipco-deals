@@ -381,6 +381,7 @@ details.more .acts{margin-top:10px}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.slist h3+.srow{border-top:0}
 .sinfo{flex:1 1 220px;min-width:0;display:grid;gap:2px;cursor:pointer}.sinfo b{font-size:15.5px}.sinfo>span{color:var(--muted);font-size:13px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}.sinfo svg{width:14px;height:14px}
 .srow .ok{color:var(--blue);font-weight:800;font-size:18px}
+.its{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.it{display:inline-flex;gap:8px;align-items:baseline;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;color:var(--fg)}.it b{font-size:12.5px}.it .num{font-weight:600}
 .dseg{flex:0 1 auto}.dseg button[aria-pressed="true"]{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
 .mv{display:flex;gap:4px}
 .sq{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--c,var(--blue));color:#fff;font:700 12px var(--f-body);margin-inline-end:6px;vertical-align:middle}.sq.big{min-width:30px;height:30px;font-size:15px;margin:0}
@@ -786,7 +787,8 @@ function stepHead(n,title,sub){return `<div class="shead"><span class="snum">${n
 function stepNext(go,label,note){return `<div class="snext">${note?`<span class="sub" style="display:inline">${note}</span>`:""}<button class="btn primary big" data-goto="${go}">${label} ←</button></div>`}
 function bindSteps(){bindBoard();app.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>setView(b.dataset.goto))}
 const toTxt=o=>o.deliverType==="client"?"عند الزبون":(o.deliverName||DTYPE[o.deliverType]||"");
-function lineHTML(o,right){return `<div class="srow" data-id="${o.id}"><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${IC[o.deliverType]||IC.other} ${esc(toTxt(o))} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span></div>${right||""}</div>`}
+const itemsHTML=o=>{const its=o.status==="delivered"?(o.items||[]):tripItems(o);return its.length?`<div class="its">${its.map(it=>`<span class="it"><b>${esc(it.product||"")}</b><span class="num">${it.w&&it.l?esc(it.w+"×"+it.l):""}</span><span class="num">${it.gsm?esc(it.gsm)+"g":""}</span><span class="num">${it.qty?esc(kg(it.qty)+" "+uLbl(it.unit)):""}</span></span>`).join("")}</div>`:""};
+function lineHTML(o,right,det){return `<div class="srow" data-id="${o.id}"><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${IC[o.deliverType]||IC.other} ${esc(toTxt(o))} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span>${det?itemsHTML(o):""}</div>${right||""}</div>`}
 
 function renderAdd(){
   const td=today(),mine=S.orders.filter(o=>dayOf(o.createdAt)===td).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -805,7 +807,7 @@ function renderAssign(){
     if(dv.id==="pickup"&&!os.length)return "";
     return `<div class="ld${over?" over":""}" style="--c:${dv.c}"><b>${esc(dv.ar)}</b><span>${os.length} · <span class="num">${ton(w)}${cap?" / "+ton(cap):""} طن</span></span>${cap?`<i style="width:${Math.min(100,Math.round(w/cap*100))}%"></i>`:""}</div>`}).join("")}</div>`;
   if(!list.length)h+=`<div class="empty">ما في أوردرات لهاليوم. ارجع للخطوة 1.</div>`;
-  h+=`<section class="slist">${list.map(o=>lineHTML(o,`<div class="seg dseg" role="group" aria-label="الشوفير">${DRIVERS.map(dv=>`<button type="button" data-asg="${o.id}" data-dr="${dv.id}" aria-pressed="${o.driver===dv.id}" style="--c:${dv.c}"${S.canWrite&&o.status==="warehouse"?"":" disabled"}>${esc(dv.ar)}</button>`).join("")}</div>`)).join("")}</section>`;
+  h+=`<section class="slist">${list.map(o=>lineHTML(o,`<div class="seg dseg" role="group" aria-label="الشوفير">${DRIVERS.map(dv=>`<button type="button" data-asg="${o.id}" data-dr="${dv.id}" aria-pressed="${o.driver===dv.id}" style="--c:${dv.c}"${S.canWrite&&o.status==="warehouse"?"":" disabled"}>${esc(dv.ar)}</button>`).join("")}</div>`,true)).join("")}</section>`;
   h+=stepNext("arrange","التالي: رتّب النقلات",nod?`باقي ${nod} ما إلن شوفير`:"");
   app.innerHTML=h;bindSteps();
   app.querySelectorAll("[data-asg]").forEach(b=>b.onclick=async()=>{const o=byId(b.dataset.asg),dr=b.dataset.dr;if(!o||o.driver===dr)return;
@@ -821,7 +823,7 @@ function renderArrange(){
   if(nod)h+=`<div class="alert">⚠ في ${nod} أوردر ما إلن شوفير. <button class="linkbtn" data-goto="assign">ارجع للخطوة 2</button></div>`;
   for(const dv of DRIVERS){const os=list.filter(o=>o.driver===dv.id).sort(bySeq);if(!os.length)continue;
     h+=`<section class="slist arr" style="--c:${dv.c}"><h3>${TRUCK_IC}${esc(dv.ar)} <span class="num">${os.length} · ${ton(os.reduce((a,o)=>a+loadKg(o),0))} طن</span></h3>
-      ${os.map((o,i)=>`<div class="srow"><span class="sq big">${i+1}</span><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${esc(toTxt(o))}${o.area?" · "+esc(o.area):""} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span></div>
+      ${os.map((o,i)=>`<div class="srow"><span class="sq big">${i+1}</span><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${esc(toTxt(o))}${o.area?" · "+esc(o.area):""} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span>${itemsHTML(o)}</div>
         ${S.canWrite?`<div class="mv"><button class="btn sm" data-mv="${o.id}" data-d="-1" aria-label="طلّع"${i?"":" disabled"}>▲</button><button class="btn sm" data-mv="${o.id}" data-d="1" aria-label="نزّل"${i<os.length-1?"":" disabled"}>▼</button></div>`:""}</div>`).join("")}</section>`}
   if(!list.some(o=>o.driver))h+=`<div class="empty">ما في نقلات بشوفير لهاليوم.</div>`;
   h+=stepNext("sheet","التالي: جدول النقلات");
