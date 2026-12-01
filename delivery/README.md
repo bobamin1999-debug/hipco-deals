@@ -7,6 +7,9 @@ and a public page where each client tracks their goods with a code.
 - App: https://bobamin1999-debug.github.io/hipco-deals/delivery/
 - Client tracking: https://bobamin1999-debug.github.io/hipco-deals/delivery/track/
 
+## Daily flow (numbered steps in the app)
+1. Add the delivery orders (photo or by hand) · 2. Pick a driver for each · 3. Arrange each driver's trips (1st, 2nd…, saved as `seq`) · 4. Trips table → PDF · 5. Rabih: loading → on the road → delivered. "All orders" and "Reports" sit apart.
+
 ## How it works
 
 | Part | Where |

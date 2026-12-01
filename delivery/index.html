@@ -362,6 +362,38 @@ details.more .acts{margin-top:10px}
 
 .ocp{background:var(--gold-soft);color:var(--gold-ink);font-weight:700;font-size:13px;border-radius:8px;padding:5px 9px}
 .partbox{background:var(--gold-soft);color:var(--gold-ink);border-radius:10px;padding:10px 12px;font-weight:700;display:grid;gap:2px;margin-top:8px}.partbox span{font-weight:500;font-size:13px}
+
+/* guided steps */
+.stepnav{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;order:3;padding-bottom:2px}
+.stepnav::-webkit-scrollbar{display:none}
+.stepnav button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px 6px 14px;font:600 13.5px var(--f-body);white-space:nowrap;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.stepnav button i{font-style:normal;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);font:700 12px var(--f-body)}
+.stepnav button[aria-current="step"]{background:var(--blue);border-color:var(--blue);color:#fff}.stepnav button[aria-current="step"] i{background:#fff;color:var(--blue)}
+.stepnav button.aux{border-style:dashed}
+.navsep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+.shead{display:flex;gap:12px;align-items:center;margin:14px 0 12px}.snum{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font:700 19px var(--f-display);flex:none}
+.shead h2{margin:0;font-family:var(--f-display);font-size:20px}.shead p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.btn.big{padding:12px 22px;font-size:16px}
+.addbox{background:var(--surface);border:2px dashed #B9C6DA;border-radius:14px;padding:22px;display:grid;justify-items:start;gap:8px;margin-bottom:14px}
+.slist{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin-bottom:12px}
+.slist h3{font-family:var(--f-display);font-size:16px;margin:10px 0 6px;display:flex;align-items:center;gap:8px}.slist h3 .num{color:var(--muted);font-size:13px;font-weight:500}
+.slist.arr{border-top:5px solid var(--c)}.slist.arr h3 .trk{width:34px;height:22px;color:var(--c)}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.slist h3+.srow{border-top:0}
+.sinfo{flex:1 1 220px;min-width:0;display:grid;gap:2px;cursor:pointer}.sinfo b{font-size:15.5px}.sinfo>span{color:var(--muted);font-size:13px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}.sinfo svg{width:14px;height:14px}
+.srow .ok{color:var(--blue);font-weight:800;font-size:18px}
+.dseg{flex:0 1 auto}.dseg button[aria-pressed="true"]{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
+.mv{display:flex;gap:4px}
+.sq{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--c,var(--blue));color:#fff;font:700 12px var(--f-body);margin-inline-end:6px;vertical-align:middle}.sq.big{min-width:30px;height:30px;font-size:15px;margin:0}
+.dcol .sq,.oc1 .sq{background:var(--c);color:#fff;font-size:12px;font-weight:700}
+.loads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.ld{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:8px 12px;display:grid;gap:3px;position:relative;overflow:hidden}.ld span{color:var(--muted);font-size:13px}.ld i{position:absolute;inset:auto auto 0 0;height:4px;background:var(--c)}
+.ld.over{border-color:var(--hold)}.ld.over span{color:var(--hold);font-weight:700}
+.snext{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.empty{color:var(--muted);padding:14px 0;text-align:center}
+.sheet{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:6px 12px 10px;margin-bottom:12px}
+.sheet h3{font-family:var(--f-display);font-size:16px;margin:10px 0 8px}.sheet h3 .num{color:var(--muted);font-size:13px;font-weight:500}
+.sheet .tbl{width:100%;border-collapse:collapse;font-size:13.5px}.sheet .tbl th{background:var(--surface-2);font-size:12px;color:var(--muted);text-align:start;padding:7px;white-space:nowrap}.sheet .tbl td{padding:7px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
+.sheet .sq{background:var(--c)}
 </style><style>
 [hidden]{display:none!important}
 body{margin:0}img{max-width:100%}
@@ -379,17 +411,21 @@ body{margin:0}img{max-width:100%}
 
 <header class="top"><div class="wrap topin">
   <div class="brand"><b>HIPCO</b><span>تتبّع الأوردرات</span></div>
-  <div class="tabs" role="group" aria-label="العرض">
-    <button id="tab-board" aria-pressed="true">نقلات اليوم</button>
-    <button id="tab-orders" aria-pressed="false">كل الأوردرات</button>
-    <button id="tab-dash" aria-pressed="false">التقارير</button>
-  </div>
+  <nav class="stepnav" aria-label="الخطوات">
+    <button data-go="add"><i>1</i>نزّل الأوردرات</button>
+    <button data-go="assign"><i>2</i>الشوفيرية</button>
+    <button data-go="arrange"><i>3</i>رتّب النقلات</button>
+    <button data-go="sheet"><i>4</i>جدول النقلات</button>
+    <button data-go="board"><i>5</i>ربيع</button>
+    <span class="navsep" aria-hidden="true"></span>
+    <button data-go="orders" class="aux">كل الأوردرات</button>
+    <button data-go="dash" class="aux">التقارير</button>
+  </nav>
   <button class="btn primary" id="newOrder" hidden>+ أوردر جديد</button>
   <button class="btn ghost sm" id="who" hidden title="طلوع من الحساب"></button>
 </div></header>
 <main class="wrap" id="app"><div class="notice">عم يحمّل الأوردرات…</div></main>
 <div id="layer"></div>
-
 <div id="gate" class="gate" hidden><form class="gcard" id="gform" novalidate>
   <div class="gbrand"><b>HIPCO</b><span>تتبّع الأوردرات</span></div>
   <h1 id="gt">فوت على حسابك</h1>
@@ -603,7 +639,7 @@ function loadWarn(id,addKg,exceptId){const cap=capOf(id);if(!cap||!id)return "";
 const S={db:null,user:null,uid:null,canWrite:true,orders:[],loaded:false,view:"board",caps:{},assets:null,rep:"y",stF2:"",bview:"drv",dtab:"st",ktab:"rep",
   date:today(),drvF:"",q:"",stF:"",
   dash:{preset:"30",from:addDays(today(),-29),to:today()},openId:null,names:{}};
-try{const v=localStorage.getItem("hipco-ot-view");if(["board","orders","dash"].includes(v))S.view=v;const b=localStorage.getItem("hipco-ot-bview");if(b)S.bview=b}catch(e){}
+S.view="add";try{const v=localStorage.getItem("hipco-ot-view");if(["add","assign","arrange","sheet","board","orders","dash"].includes(v))S.view=v;const b=localStorage.getItem("hipco-ot-bview");if(b)S.bview=b}catch(e){}
 const app=$("#app"),layer=$("#layer");
 let toastT;
 function toast(m){let el=$(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2400)}
@@ -648,16 +684,17 @@ function trackMsg(o){
 function waNumber(p){let d=String(p||"").replace(/\D/g,"");if(!d)return "";if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="961"+d.slice(1);else if(d.length<=8)d="961"+d;return d}
 
 // ---------- tabs ----------
-function setView(v){S.view=v;["board","orders","dash"].forEach(k=>$("#tab-"+k).setAttribute("aria-pressed",k===v));try{localStorage.setItem("hipco-ot-view",v)}catch(e){}render()}
-$("#tab-board").onclick=()=>setView("board");$("#tab-orders").onclick=()=>setView("orders");$("#tab-dash").onclick=()=>setView("dash");
+function setView(v){S.view=v;try{localStorage.setItem("hipco-ot-view",v)}catch(e){}render();try{window.scrollTo({top:0})}catch(e){}}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
 $("#newOrder").onclick=()=>openNew();
 
 function render(){try{
   $("#newOrder").hidden=!S.db||!S.canWrite;
-  ["board","orders","dash"].forEach(k=>$("#tab-"+k).setAttribute("aria-pressed",k===S.view));
+  document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===S.view?"step":"false"));
   if(!S.db)return;
   if(!S.loaded){app.innerHTML=`<div class="notice">عم يحمّل الأوردرات…</div>`;return}
-  if(S.view==="board")renderBoard();else if(S.view==="orders")renderOrders();else renderDash();
+  const V={add:renderAdd,assign:renderAssign,arrange:renderArrange,sheet:renderSheet,board:renderBoard,orders:renderOrders,dash:renderDash};
+  (V[S.view]||renderAdd)();
   if(S.openId)renderDrawer();
 }catch(e){app.innerHTML=`<div class="notice">صار خطأ بالعرض: ${esc(e&&e.message)}</div>`}}
 
@@ -675,7 +712,7 @@ function boardSet(){
 function renderBoard(){
   const D=S.date,d=parseISO(D),isToday=D===today();
   const all=boardSet();
-  let h=`<div class="bar"><div class="datenav"><button class="btn sm" id="dPrev" aria-label="اليوم اللي قبل">→</button><h1>${isToday?"اليوم":DAYS[d.getDay()]} <span class="num">${fmtD(D)}</span></h1><button class="btn sm" id="dNext" aria-label="اليوم اللي بعد">←</button><input type="date" id="dPick" value="${D}" aria-label="اختار تاريخ" class="dpick">${isToday?"":`<button class="btn sm ghost" id="dToday">رجوع لليوم</button>`}</div>
+  let h=stepHead(5,"التحميل والتسليم (ربيع)","كبوس الزر الأزرق بكل أوردر لما يتحمّل، يطلع، ويوصل.")+`<div class="bar"><div class="datenav"><button class="btn sm" id="dPrev" aria-label="اليوم اللي قبل">→</button><h1>${isToday?"اليوم":DAYS[d.getDay()]} <span class="num">${fmtD(D)}</span></h1><button class="btn sm" id="dNext" aria-label="اليوم اللي بعد">←</button><input type="date" id="dPick" value="${D}" aria-label="اختار تاريخ" class="dpick">${isToday?"":`<button class="btn sm ghost" id="dToday">رجوع لليوم</button>`}</div>
     <span class="sp"></span>${S.orders.length?`<button class="btn" id="bPdf">جدول النقلات PDF</button>`:""}${S.canWrite?`<button class="btn ghost" id="bCaps">حمولة الشاحنات</button>`:""}</div>`;
   if(!S.orders.length){
     h+=`<section class="hero">${sceneSVG("warehouse",false,"warehouse")}<div class="txt"><b>المستودع جاهز، ناطر أول أوردر</b><p>${S.canWrite?`صوّر الدليفري أوردر أو عبّيه يدوي. الوزن بينحسب لحالو، وكل أوردر بياخد رمز تتبّع للزبون.`:"لما ينزل أول أوردر بيطلع هون."}</p>${S.canWrite?`<div><button class="btn primary" id="firstNew">+ أوردر جديد</button></div>`:""}</div></section>`;
@@ -691,7 +728,7 @@ function renderBoard(){
   for(const dv of DRIVERS){
     const os=list.filter(o=>o.driver===dv.id);
     if(!os.length&&dv.id==="pickup")continue;
-    os.sort((a,b)=>STEPS.indexOf(a.status)-STEPS.indexOf(b.status)||String(a.orderNo).localeCompare(String(b.orderNo)));
+    os.sort(bySeq);
     const w=os.reduce((a,o)=>a+loadKg(o),0),cap=capOf(dv.id),now=onTruck(dv.id),over=cap&&now>cap;
     h+=`<section class="dcol" style="--c:${dv.c}"><header>${TRUCK_IC}<div><h2>${esc(dv.ar)}</h2><span>${os.length?`${os.length} ${os.length===1?"نقلة":"نقلات"} · ${ton(w)} طن`:"ما عندو نقلات"}</span></div></header>
       ${over?`<div class="overln">الشاحنة محمّلة ${ton(now)} طن، أكتر من ${ton(cap)} طن</div>`:""}
@@ -705,7 +742,7 @@ function ocHTML(o){
   const to=o.deliverType==="client"?"عند الزبون":(o.deliverName||DTYPE[o.deliverType]||"");
   const lbl=o.hold?"متوقفة: "+o.hold.reason:ST[o.status];
   return `<article class="oc${o.hold?" hold":""}${o.status==="delivered"?" done":""}" data-open="${o.id}" tabindex="0">
-    <div class="oc1"><b>${esc(o.client)}</b><span class="num">${ton(loadKg(o))} طن</span></div>
+    <div class="oc1"><b>${o.seq&&o.status!=="delivered"?`<span class="sq">${o.seq}</span>`:""}${esc(o.client)}</b><span class="num">${ton(loadKg(o))} طن</span></div>
     <div class="oc2">${IC[o.deliverType]||IC.other}<span>${esc(to)}${o.area?" · "+esc(o.area):""}</span></div>
     ${isPartial(o)?`<div class="ocp">${esc(dropTxt(o))}</div>`:""}${hasTrip(o)?`<div class="ocp">${esc(tripTxt(o))}</div>`:""}
     <div class="trackbar" aria-label="${esc(lbl)}">${STEPS.map((st,i)=>`<i class="${i<=idx?"on":""}" style="--sc:${ST_COLOR[o.status]}"></i>`).join("")}</div>
@@ -739,6 +776,77 @@ function bindBoard(){
   on("[data-open]",e=>openDrawer(e.currentTarget.dataset.open));
 }
 const byId=id=>S.orders.find(o=>o.id===id);
+
+// ---------- guided steps: add → assign drivers → arrange trips → trips table → warehouse (Rabih) ----------
+const bySeq=(a,b)=>(a.seq||999)-(b.seq||999)||String(a.orderNo).localeCompare(String(b.orderNo))||(a.part||1)-(b.part||1);
+const openDay=()=>boardSet().filter(o=>o.status!=="delivered");
+function dateBar(extra){const D=S.date,d=parseISO(D),isToday=D===today();
+  return `<div class="bar"><div class="datenav"><button class="btn sm" id="dPrev" aria-label="اليوم اللي قبل">→</button><h1>${isToday?"اليوم":DAYS[d.getDay()]} <span class="num">${fmtD(D)}</span></h1><button class="btn sm" id="dNext" aria-label="اليوم اللي بعد">←</button><input type="date" id="dPick" value="${D}" aria-label="اختار تاريخ" class="dpick">${isToday?"":`<button class="btn sm ghost" id="dToday">رجوع لليوم</button>`}</div><span class="sp"></span>${extra||""}</div>`}
+function stepHead(n,title,sub){return `<div class="shead"><span class="snum">${n}</span><div><h2>${title}</h2><p>${sub}</p></div></div>`}
+function stepNext(go,label,note){return `<div class="snext">${note?`<span class="sub" style="display:inline">${note}</span>`:""}<button class="btn primary big" data-goto="${go}">${label} ←</button></div>`}
+function bindSteps(){bindBoard();app.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>setView(b.dataset.goto))}
+const toTxt=o=>o.deliverType==="client"?"عند الزبون":(o.deliverName||DTYPE[o.deliverType]||"");
+function lineHTML(o,right){return `<div class="srow" data-id="${o.id}"><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${IC[o.deliverType]||IC.other} ${esc(toTxt(o))} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span></div>${right||""}</div>`}
+
+function renderAdd(){
+  const td=today(),mine=S.orders.filter(o=>dayOf(o.createdAt)===td).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  let h=stepHead(1,"نزّل الدليفري أوردرات الجديدة","صوّر كل دليفري أوردر (أو عبّيه يدوي). راجع المعلومات وكبوس احفظ.");
+  h+=S.canWrite?`<div class="addbox"><button class="btn primary big" id="sAdd">+ زيد دليفري أوردر</button><span class="sub" style="display:inline">صورة أو أكتر للورقة الوحدة، أو إدخال يدوي</span></div>`:`<div class="notice">فيك تشوف بس.</div>`;
+  h+=`<section class="slist"><h3>نزلوا اليوم <span class="num">${mine.length}</span></h3>${mine.length?mine.map(o=>lineHTML(o,`<span class="ok">✓</span>`)).join(""):`<div class="empty">لسا ما نزل شي اليوم.</div>`}</section>`;
+  h+=stepNext("assign","التالي: اختار الشوفيرية");
+  app.innerHTML=h;bindSteps();$("#sAdd")&&($("#sAdd").onclick=()=>openNew());
+}
+function renderAssign(){
+  const list=openDay().sort((a,b)=>(a.driver?1:0)-(b.driver?1:0)||String(a.orderNo).localeCompare(String(b.orderNo)));
+  const nod=list.filter(o=>!o.driver).length;
+  let h=dateBar(S.canWrite?`<button class="btn ghost" id="bCaps">حمولة الشاحنات</button>`:"");
+  h+=stepHead(2,"اختار الشوفير لكل أوردر","كبوس على اسم الشوفير حد كل أوردر. بيتحفظ فوراً.");
+  h+=`<div class="loads">${DRIVERS.map(dv=>{const os=list.filter(o=>o.driver===dv.id),w=os.reduce((a,o)=>a+loadKg(o),0),cap=capOf(dv.id),over=cap&&w>cap;
+    if(dv.id==="pickup"&&!os.length)return "";
+    return `<div class="ld${over?" over":""}" style="--c:${dv.c}"><b>${esc(dv.ar)}</b><span>${os.length} · <span class="num">${ton(w)}${cap?" / "+ton(cap):""} طن</span></span>${cap?`<i style="width:${Math.min(100,Math.round(w/cap*100))}%"></i>`:""}</div>`}).join("")}</div>`;
+  if(!list.length)h+=`<div class="empty">ما في أوردرات لهاليوم. ارجع للخطوة 1.</div>`;
+  h+=`<section class="slist">${list.map(o=>lineHTML(o,`<div class="seg dseg" role="group" aria-label="الشوفير">${DRIVERS.map(dv=>`<button type="button" data-asg="${o.id}" data-dr="${dv.id}" aria-pressed="${o.driver===dv.id}" style="--c:${dv.c}"${S.canWrite&&o.status==="warehouse"?"":" disabled"}>${esc(dv.ar)}</button>`).join("")}</div>`)).join("")}</section>`;
+  h+=stepNext("arrange","التالي: رتّب النقلات",nod?`باقي ${nod} ما إلن شوفير`:"");
+  app.innerHTML=h;bindSteps();
+  app.querySelectorAll("[data-asg]").forEach(b=>b.onclick=async()=>{const o=byId(b.dataset.asg),dr=b.dataset.dr;if(!o||o.driver===dr)return;
+    const lw=loadWarn(dr,loadKg(o),o.id);
+    const seq=Math.max(0,...S.orders.filter(x=>x.driver===dr&&x.status!=="delivered"&&x.id!==o.id).map(x=>x.seq||0))+1;
+    await saveOrder(o,{driver:dr,seq,history:hist(o,{s:"driver",label:"الشوفير: "+drv(dr).ar})},lw||(o.orderNo+": "+drv(dr).ar))});
+}
+function renderArrange(){
+  const list=openDay();
+  let h=dateBar();
+  h+=stepHead(3,"رتّب النقلات","لكل شوفير: مين أول، مين تاني… استعمل الأسهم لتطلّع أو تنزّل.");
+  const nod=list.filter(o=>!o.driver).length;
+  if(nod)h+=`<div class="alert">⚠ في ${nod} أوردر ما إلن شوفير. <button class="linkbtn" data-goto="assign">ارجع للخطوة 2</button></div>`;
+  for(const dv of DRIVERS){const os=list.filter(o=>o.driver===dv.id).sort(bySeq);if(!os.length)continue;
+    h+=`<section class="slist arr" style="--c:${dv.c}"><h3>${TRUCK_IC}${esc(dv.ar)} <span class="num">${os.length} · ${ton(os.reduce((a,o)=>a+loadKg(o),0))} طن</span></h3>
+      ${os.map((o,i)=>`<div class="srow"><span class="sq big">${i+1}</span><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${esc(toTxt(o))}${o.area?" · "+esc(o.area):""} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span></div>
+        ${S.canWrite?`<div class="mv"><button class="btn sm" data-mv="${o.id}" data-d="-1" aria-label="طلّع"${i?"":" disabled"}>▲</button><button class="btn sm" data-mv="${o.id}" data-d="1" aria-label="نزّل"${i<os.length-1?"":" disabled"}>▼</button></div>`:""}</div>`).join("")}</section>`}
+  if(!list.some(o=>o.driver))h+=`<div class="empty">ما في نقلات بشوفير لهاليوم.</div>`;
+  h+=stepNext("sheet","التالي: جدول النقلات");
+  app.innerHTML=h;bindSteps();
+  app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=async()=>{const o=byId(b.dataset.mv);if(!o)return;
+    const os=openDay().filter(x=>x.driver===o.driver).sort(bySeq),i=os.indexOf(o),j=i+(+b.dataset.d);if(j<0||j>=os.length)return;
+    [os[i],os[j]]=[os[j],os[i]];
+    app.querySelectorAll("[data-mv]").forEach(x=>x.disabled=true);
+    for(let k=0;k<os.length;k++){if(os[k].seq!==k+1){const x=os[k];x.seq=k+1;await saveOrder(Object.assign({},x),{seq:k+1},"")}}
+    render()});
+}
+function renderSheet(){
+  const list=openDay().filter(o=>o.driver);
+  let h=dateBar(S.dl&&list.length?`<button class="btn primary" id="bPdf">نزّل PDF</button>`:"");
+  h+=stepHead(4,"جدول النقلات","شيّك عليه، بعدين نزّلو PDF واطبعو أو ابعتو. بعدها بيبلّش شغل ربيع.");
+  if(!list.length){h+=`<div class="empty">ما في نقلات لهاليوم.</div>`}
+  for(const dv of DRIVERS){const os=list.filter(o=>o.driver===dv.id).sort(bySeq);if(!os.length)continue;
+    h+=`<section class="sheet" style="--c:${dv.c}"><h3>${esc(dv.ar)} <span class="num">${os.length} نقلات · ${ton(os.reduce((a,o)=>a+loadKg(o),0))} طن</span></h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>الأوردر</th><th>الزبون</th><th>لوين</th><th>البضاعة</th><th>المقاس</th><th>غ</th><th>الكمية</th><th>الوزن</th></tr></thead><tbody>
+    ${os.map((o,i)=>{const its=(o.items&&o.items.length?tripItems(o):[{}]);return its.map((it,k)=>`<tr>${k?"":`<td rowspan="${its.length}"><span class="sq">${i+1}</span></td><td rowspan="${its.length}" class="mono">${esc(o.orderNo)}</td><td rowspan="${its.length}"><b>${esc(o.client)}</b></td><td rowspan="${its.length}">${esc(toTxt(o))}${o.area?" · "+esc(o.area):""}</td>`}<td>${esc(it.product||"—")}</td><td class="num">${it.w&&it.l?esc(it.w+"×"+it.l):""}</td><td class="num">${esc(it.gsm||"")}</td><td class="num">${it.qty?esc(kg(it.qty)+" "+uLbl(it.unit)):""}</td><td class="num">${it.qty?kg(itemKg(it))+" kg":""}</td></tr>`).join("")}).join("")}
+    </tbody></table></div></section>`}
+  const nod=openDay().filter(o=>!o.driver).length;
+  if(nod)h+=`<div class="alert">⚠ ${nod} أوردر ما إلن شوفير، مش بالجدول. <button class="linkbtn" data-goto="assign">ارجع للخطوة 2</button></div>`;
+  h+=stepNext("board","التالي: شغل ربيع (التحميل والتسليم)");
+  app.innerHTML=h;bindSteps();
+}
 
 // ---------- orders list ----------
 function renderOrders(){
@@ -1052,7 +1160,7 @@ function openForm(o,pre){
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addIt">+ زيد صنف</button>
      <div class="total"><span class="sub" style="display:inline">الوزن الكلي</span><b id="tot">0 kg</b></div></div></fieldset>
    <fieldset><legend>التسليم</legend>
-     <div class="fld"><label>الشوفير *</label><div class="seg" id="dr">${DRIVERS.map(x=>`<button type="button" data-dr="${x.id}" aria-pressed="${(d.driver||"")===x.id}">${esc(x.ar)}</button>`).join("")}</div></div>
+     <div class="fld"><label>الشوفير <span class="sub" style="display:inline">(بتختارو بالخطوة 2 إذا مش هلّق)</span></label><div class="seg" id="dr">${DRIVERS.map(x=>`<button type="button" data-dr="${x.id}" aria-pressed="${(d.driver||"")===x.id}">${esc(x.ar)}</button>`).join("")}</div></div>
      <div class="grid"><div class="fld c2"><label for="f-pd">تاريخ التسليم</label><input id="f-pd" type="date" value="${esc(d.plannedDate||"")}"></div>
        <div class="fld c4"><label for="f-nt">ملاحظات</label><input id="f-nt" value="${esc(d.notes||"")}"></div><div class="warn c6" id="capWarn" hidden></div></div></fieldset>
   </form>
@@ -1084,7 +1192,6 @@ function openForm(o,pre){
       const orderNo=v("#f-so"),client=v("#f-cl");
       if(!orderNo){toast("اكتب رقم الأوردر");$("#f-so",r).focus();return}
       if(!client){toast("اكتب اسم الزبون");$("#f-cl",r).focus();return}
-      if(!dr){toast("اختار الشوفير");$("#dr",r).scrollIntoView({block:"center"});return}
       const its=readItems();
       const fields={orderNo,client,account:v("#f-ac"),source:d.source||"manual",soDate:v("#f-sd"),salesman:v("#f-sm"),clientPhone:v("#f-ph"),deliverType:dt,deliverName:v("#f-dn"),area:v("#f-ar"),address:v("#f-ad"),receiver:v("#f-rc"),
         items:its,driver:dr,plannedDate:v("#f-pd"),notes:v("#f-nt")};
@@ -1252,7 +1359,7 @@ async function dispatchPDF(){
   if(!S.dl){toast("التنزيل مش متاح بهالشاشة.");return}
   const D=S.date,list=boardSet();
   const order=DRIVERS;const nod=list.filter(o=>!o.driver).length;if(nod)toast(nod+" أوردر ما إلن شوفير ما طلعوا بالجدول. اختارلن شوفير.");
-  const groups=order.map(dv=>({dv,os:list.filter(o=>(o.driver||"")===dv.id).sort((a,b)=>String(a.orderNo).localeCompare(String(b.orderNo))||(a.part||1)-(b.part||1))})).filter(g=>g.os.length);
+  const groups=order.map(dv=>({dv,os:list.filter(o=>(o.driver||"")===dv.id).sort(bySeq)})).filter(g=>g.os.length);
   if(!groups.length){toast("ما في أوردرات بهاليوم.");return}
   const b=$("#bPdf");if(b){b.disabled=true;b.textContent="عم يحضّر…"}
   let root;
@@ -1270,7 +1377,7 @@ async function dispatchPDF(){
     if(cur.length)pages.push(cur);
     const C="border:1px solid #C3CDDD;padding:7px 8px;font-size:13px;vertical-align:middle;text-align:right";
     const TH="border:1px solid #1B3E7A;padding:8px 8px;font-size:12.5px;font-weight:700;color:#fff;background:#2456A8;text-align:right;white-space:nowrap";
-    const cols=[["الشوفير",82],["الأوردر",90],["الزبون",140],["لوين رايحة البضاعة",160],["البضاعة",84],["المقاس",76],["غ/م²",46],["الكمية",78],["الوزن",80],["طلع",44],["وصل",44],["توقيع المستلم",86]];
+    const cols=[["الشوفير",82],["الأوردر",112],["الزبون",128],["لوين رايحة البضاعة",150],["البضاعة",84],["المقاس",76],["غ/م²",46],["الكمية",78],["الوزن",80],["طلع",44],["وصل",44],["توقيع المستلم",86]];
     const head=`<tr>${cols.map(([t,w])=>`<th style="${TH};width:${w}px">${t}</th>`).join("")}</tr>`;
     const perDrv=groups.map(g=>`<span style="display:inline-flex;align-items:center;gap:6px;margin-inline-start:14px"><i style="width:10px;height:10px;border-radius:3px;background:${hexOf[g.dv.id]};display:inline-block"></i>${esc(g.dv.ar)}: <b dir="ltr">${ton(g.os.reduce((a,o)=>a+loadKg(o),0))} t</b> · ${g.os.length}</span>`).join("");
     const pageHTML=(pg,pi)=>{
@@ -1283,7 +1390,7 @@ async function dispatchPDF(){
           let r=`<tr style="background:${soft}">`;
           if(!seen[k]){seen[k]=1;r+=`<td rowspan="${drvRows[k]}" style="${C};vertical-align:top;padding-top:12px;background:#fff;border-right:6px solid ${band};font-weight:700;font-size:15px;color:${band}">${esc(bl.dv.ar)}</td>`}
           if(ii===0){const rs=bl.its.length;
-            r+=`<td rowspan="${rs}" style="${C};font-weight:700;white-space:nowrap" dir="ltr">${esc(o.orderNo)}${o.parts>1?`<div style="font-size:11px;color:#8A6A0C">${o.part}/${o.parts}</div>`:""}</td>`;
+            r+=`<td rowspan="${rs}" style="${C};font-weight:700;white-space:nowrap" dir="ltr">${o.seq?`<span style="display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:${band};color:#fff;font-size:12px;margin-left:5px">${o.seq}</span>`:""}${esc(o.orderNo)}${o.parts>1?`<div style="font-size:11px;color:#8A6A0C">${o.part}/${o.parts}</div>`:""}</td>`;
             r+=`<td rowspan="${rs}" style="${C}"><b style="font-size:13.5px">${esc(o.client)}</b>${o.clientPhone?`<div style="font-size:11.5px;color:#5B6780" dir="ltr">${esc(o.clientPhone)}</div>`:""}${o.hold?`<div style="font-size:11.5px;color:#B3261E;font-weight:700">متوقفة: ${esc(o.hold.reason)}</div>`:""}</td>`;
             r+=`<td rowspan="${rs}" style="${C}"><b>${esc(o.deliverType==="client"?"عند الزبون":(o.deliverName||DTYPE[o.deliverType]||""))}</b>${o.deliverType==="press"?`<div style="font-size:11.5px;color:#5B6780">مطبعة</div>`:""}<div style="font-size:12px">${esc([o.area,o.address].filter(Boolean).join(" · "))}</div>${o.receiver?`<div style="font-size:11.5px;color:#5B6780">المستلم: ${esc(o.receiver)}</div>`:""}</td>`}
           r+=`<td style="${C};font-weight:600">${esc(it.product||"—")}</td>`;
@@ -1466,7 +1573,6 @@ window.DLV_BOOT=async function boot(){
 })();
 
 </script>
-
 <script>
 (function(){
 "use strict";
