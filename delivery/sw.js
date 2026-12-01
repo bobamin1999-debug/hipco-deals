@@ -1,6 +1,6 @@
 /* HIPCO Delivery service worker: opens fast and works offline (scope: /delivery/).
    Change VERSION on every release so phones pick up the new files. */
-const VERSION = "hipco-delivery-v3";
+const VERSION = "hipco-delivery-v4";
 const SHELL = ["./", "index.html", "config.js", "db.js", "manifest.json", "../vendor/supabase.js",
   "../icons/icon-192.png", "../icons/icon-512.png", "../icons/apple-touch-icon.png"];
 
