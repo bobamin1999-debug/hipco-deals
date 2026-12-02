@@ -395,6 +395,10 @@ details.more .acts{margin-top:10px}
 .sheet h3{font-family:var(--f-display);font-size:16px;margin:10px 0 8px}.sheet h3 .num{color:var(--muted);font-size:13px;font-weight:500}
 .sheet .tbl{width:100%;border-collapse:collapse;font-size:13.5px}.sheet .tbl th{background:var(--surface-2);font-size:12px;color:var(--muted);text-align:start;padding:7px;white-space:nowrap}.sheet .tbl td{padding:7px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
 .sheet .sq{background:var(--c)}
+
+.items-top td{vertical-align:middle}.items-top .bar1{height:5px;background:var(--surface-2);border-radius:99px;margin-top:4px;min-width:80px}.items-top .bar1 i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.items-top details summary{cursor:pointer;color:var(--blue);font-weight:600}.items-top .linkbtn{margin-inline-end:6px;font-size:12.5px}
+.ritems{margin-top:12px}.ritems h3{font-family:var(--f-display);font-size:15px;margin:6px 0}
 </style><style>
 [hidden]{display:none!important}
 body{margin:0}img{max-width:100%}
@@ -1447,12 +1451,21 @@ function dailyReport(day){
   const ontime=del.filter(o=>o.plannedDate),ok=ontime.filter(o=>dayOf(deliveredAt(o))<=o.plannedDate).length;
   return {day,del,w,per,late,held,road,loading,ontime:ontime.length?Math.round(ok/ontime.length*100):null};
 }
+// delivered goods grouped by product + size + gsm (what HIPCO delivers most)
+function itemStats(orders){const m=new Map();
+  for(const o of orders)for(const it of (o.items||[])){if(!it||!(+it.qty))continue;
+    const k=[String(it.product||it.desc||"—").trim().toUpperCase(),+it.w||0,+it.l||0,+it.gsm||0,it.unit||""].join("|");
+    const x=m.get(k)||{product:String(it.product||it.desc||"—").trim(),w:+it.w||0,l:+it.l||0,gsm:+it.gsm||0,unit:it.unit||"",qty:0,kg:0,orders:new Map()};
+    x.qty+=+it.qty||0;x.kg+=itemKg(it);x.orders.set(o.id,o.orderNo);m.set(k,x)}
+  return [...m.values()].sort((a,b)=>b.kg-a.kg)}
+const itemName=x=>`${x.product} ${x.w&&x.l?x.w+"×"+x.l:""}${x.gsm?" "+x.gsm+"g":""}`.trim();
 function reportText(R){
   const L=[`تقرير التسليم · HIPCO · ${DAYS[parseISO(R.day).getDay()]} ${fmtD(R.day)}`,"",`✓ وصلت: ${R.del.length} أوردر · ${ton(R.w)} طن`+(R.ontime!=null?` · بوقتها ${R.ontime}%`:"")];
   R.per.forEach(x=>L.push(`  - ${x.dv.ar}: ${x.n} أوردر · ${ton(x.w)} طن`));
   L.push("",`هلّق: ${R.road.length} عالطريق · ${R.loading.length} عم تتحمّل`);
   if(R.late.length){L.push("",`⚠ متأخرة (${R.late.length}):`);R.late.slice(0,10).forEach(o=>L.push(`  - ${o.orderNo}${partTxt(o)} · ${o.client} · كانت لـ ${fmtD(o.plannedDate)}`))}
   if(R.held.length){L.push("",`⏸ متوقفة (${R.held.length}):`);R.held.slice(0,10).forEach(o=>L.push(`  - ${o.orderNo}${partTxt(o)} · ${o.client} · ${o.hold.reason}`))}
+  const IS=itemStats(R.del);if(IS.length){L.push("","📦 الأصناف اللي تسلّمت:");IS.slice(0,10).forEach(x=>L.push(`  - ${itemName(x)}: ${ton(x.kg)} طن (${kg(x.qty)} ${uLbl(x.unit)}) · ${[...x.orders.values()].join("، ")}`))}
   if(!R.late.length&&!R.held.length)L.push("","ما في شي متأخر أو متوقف.");
   return L.join("\n");
 }
@@ -1465,6 +1478,10 @@ function presetRange(p){const t=today();
   if(p==="year")return [t.slice(0,4)+"-01-01",t];return [S.dash.from,S.dash.to]}
 const deliveredAt=o=>(o.history||[]).slice().reverse().find(h=>h.s==="delivered")?.at||"";
 const stepAt=(o,s)=>(o.history||[]).find(h=>h.s===s)?.at||"";
+function itemsTable(IS,limit){const tot=IS.reduce((a,x)=>a+x.kg,0)||1;
+  return `<div style="overflow-x:auto"><table class="mini items-top"><thead><tr><th>#</th><th>الصنف</th><th>المقاس</th><th class="n">غ</th><th class="n">الكمية</th><th class="n">طن</th><th>الأوردرات</th></tr></thead><tbody>${IS.slice(0,limit).map((x,i)=>{const os=[...x.orders.entries()];
+    return `<tr><td class="num">${i+1}</td><td><b>${esc(x.product)}</b><div class="bar1"><i style="width:${Math.max(3,Math.round(x.kg/tot*100))}%"></i></div></td><td class="num">${x.w&&x.l?esc(x.w+"×"+x.l):"—"}</td><td class="n num">${x.gsm||"—"}</td><td class="n num">${kg(x.qty)} ${uLbl(x.unit)}</td><td class="n num"><b>${ton(x.kg)}</b></td>
+      <td>${os.length<=3?os.map(([id,no])=>`<button class="linkbtn mono" data-open="${id}">${esc(no)}</button>`).join(" "):`<details><summary>${os.length} أوردرات</summary>${os.map(([id,no])=>`<button class="linkbtn mono" data-open="${id}">${esc(no)}</button>`).join(" ")}</details>`}</td></tr>`}).join("")}</tbody></table></div>`}
 function renderDash(){
   const {from,to}=S.dash;
   const del=S.orders.filter(o=>o.status==="delivered"&&dayOf(deliveredAt(o))>=from&&dayOf(deliveredAt(o))<=to);
@@ -1489,7 +1506,8 @@ function renderDash(){
       <div><small>عالطريق / عم تتحمّل</small><b class="num">${R.road.length} / ${R.loading.length}</b><em>هلّق</em></div>
       <div class="${R.late.length?"bad":""}"><small>متأخرة</small><b class="num">${R.late.length}</b><em>${R.held.length} متوقفة</em></div></div>
     ${R.per.length?`<div class="rper">${R.per.map(x=>`<span class="drv" style="--c:${x.dv.c}"><i></i>${esc(x.dv.ar)}: <b class="num">${x.n}</b> · <b class="num">${ton(x.w)}</b> طن</span>`).join("")}</div>`:""}
-    ${R.late.length||R.held.length?`<div class="rlist">${R.late.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · متأخرة من ${fmtD(o.plannedDate)}</button>`).join("")}${R.held.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}" style="color:var(--hold)">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · ${esc(o.hold.reason)}</button>`).join("")}</div>`:""}</section>`;
+    ${R.late.length||R.held.length?`<div class="rlist">${R.late.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · متأخرة من ${fmtD(o.plannedDate)}</button>`).join("")}${R.held.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}" style="color:var(--hold)">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · ${esc(o.hold.reason)}</button>`).join("")}</div>`:""}
+    ${(()=>{const IS=itemStats(R.del);return IS.length?`<div class="ritems"><h3>الأصناف اللي تسلّمت ${S.rep==="t"?"اليوم":"مبارح"}</h3>${itemsTable(IS,8)}</div>`:""})()}</section>`;
   const dated=del.filter(o=>o.plannedDate),onT=dated.filter(o=>dayOf(deliveredAt(o))<=o.plannedDate).length;
   if(K==="num")h+=`<div class="kpis">
     <div class="kpi"><small>تسليم بوقته</small><b class="num">${dated.length?Math.round(onT/dated.length*100)+"%":"—"}</b><em>${onT} من ${dated.length}</em></div>
@@ -1523,6 +1541,7 @@ function renderDash(){
   P+=`<div class="panel"><h3>أكتر أيام الشغل لكل شوفير (طن)</h3><div style="overflow-x:auto"><table class="mini heat"><thead><tr><th>الشوفير</th>${WD.map(w=>`<th class="n">${WDN[w]}</th>`).join("")}</tr></thead><tbody>
     ${busy.length?busy.map(x=>`<tr><td><span class="drv" style="--c:${x.dv.c}"><i></i>${esc(x.dv.ar)}</span></td>${x.v.map(v=>`<td class="n num" style="background:rgba(36,86,168,${(v/bmax*0.55).toFixed(2)});color:${v/bmax>0.6?"#fff":"inherit"}">${v?ton(v):""}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="7" class="sub" style="display:table-cell">ما في تسليمات بهالفترة</td></tr>`}</tbody></table></div></div></div>`;
   if(K==="who")h+=P;
+  if(K==="num"){const IS=itemStats(del);h+=`<div class="panel"><h3>أكتر الأصناف اللي تسلّمت</h3>${IS.length?itemsTable(IS,15):`<p class="sub">ما في تسليمات بهالفترة.</p>`}</div>`}
   if(K==="num")h+=`<div class="panel"><h3>الطن المسلّم كل يوم</h3><div class="legend">${DRIVERS.map(d=>`<span><i style="background:${d.c}"></i>${esc(d.ar)}</span>`).join("")}</div><div class="chart">${dailyChart(del,from,to)}</div></div>`;
   if(K!=="rep")h+=`<div class="foottxt">الأرقام بتحسب الأوردرات اللي وصلت بين <span class="num">${fmtD(from)}</span> و<span class="num">${fmtD(to)}</span>.</div>`;
   app.innerHTML=h;
