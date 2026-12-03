@@ -1355,7 +1355,7 @@ function stepsOf(d, lo, t) {
   const prod = dn(d.prodDate), pd = prodDay(d, lo), pn = d.prodNote || (isProdNote(d.etaNote) ? d.etaNote : ""), sb = shipByDay(d, lo), eta = dn(d.eta) ?? (isProdNote(d.etaNote) ? null : noteDay(d.etaNote, false));
   const inD = n => { const k = n - t; return k === 0 ? "today" : k > 0 ? `in ${k} day${k === 1 ? "" : "s"}` : `${-k} day${k === -1 ? "" : "s"} late`; };
   const S = [];
-  S.push(has("signed") ? {st: "done", txt: signedOn ? fD(signedOn) : "copy attached"} : {st: pi ? "next" : "late", txt: `${signedOn ? `signed ${fD(signedOn)} · ` : ""}copy not attached${pi ? " (attach it)" : ""}`});
+  S.push(has("signed") ? {st: "done", txt: signedOn ? fD(signedOn) : "copy attached"} : {st: pi ? "due" : "late", txt: `${signedOn ? `signed ${fD(signedOn)} · ` : ""}copy not attached${pi ? " (attach it)" : ""}`});
   if (stock) { S.push({st: "na", txt: "our stock"}, {st: "na", txt: "our stock"}, {st: "na", txt: "our stock"}, {st: "na", txt: "our stock"}); }
   else {
     const piLate = sDay != null && t - sDay > PI_DAYS;
