@@ -204,14 +204,17 @@ function docsDueDay(d: Deal) { const s = dn(d.shippedOn) ?? dn(d.etd) ?? (dn(d.e
 function reportChecks(d: Deal, lo: Deal | null, t: number, a?: any) {
   const files = [...(Array.isArray(d.files) ? d.files : []), ...(lo && Array.isArray(lo.files) ? lo.files : [])];
   const has = (c: string) => files.some((f: any) => f.cat === c), out: { lv: number; k: string; txt: string }[] = [];
-  const push = (lv: number, k: string, txt: string) => out.push({ lv, k, txt });
+  const push = (lv: number, k: string, txt: string, soft = false) => out.push({ lv, k, txt, soft });
   const signed = dn(d.signedOn || (lo && lo.signedOn)), age = signed != null ? t - signed : null;
   const sh = isShipped(d), stock = isStockDeal(d), booked = d.booking === "booked";
-  if (!has("signed")) push(has("pi") || sh ? 3 : 2, "copy", has("pi") || sh ? "Signed copy not attached yet (mill PI is there, so the offer is signed): attach it" : "Signed offer copy not attached");
-  if (!stock && !sh && !has("pi")) push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`);
+  if (!has("signed")) push(has("pi") || sh ? 3 : 2, "copy", has("pi") || sh ? "Signed copy not attached yet (mill PI is there, so the offer is signed): attach it" : "Signed offer copy not attached", has("pi") || sh);
+  /* the order is moving (production date, booking or vessel known) = the mill PI exists, it is only not attached (Bob 03.12.2026) */
+  const moving = !!(d.prodDate || d.booking === "asked" || d.booking === "booked" || d.vessel || d.etd);
+  if (!stock && !sh && !has("pi")) { if (moving) push(3, "pi", "Mill PI not attached (the order is moving, so it exists): attach it", true); else push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`); }
   if (!stock && !sh) {
     const p = dn(d.prodDate), sb = shipByDay(d, lo), left = sb != null ? sb - t : null;
-    if (booked) { const e = dn(d.etd); push(e != null && e < t ? 1 : 3, "book", e != null && e < t ? `Booked to sail ${fD(d.etd)} but not shipped yet: get the B/L from the mill` : `Booked${d.vessel ? ` · ${d.vessel}` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""}: waiting for the B/L`); }
+    if (!booked && (d.vessel || d.etd)) push(3, "book", `Booking known${d.vessel ? ` (${d.vessel})` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""} but not marked booked: update it`, true);
+    else if (booked) { const e = dn(d.etd); push(e != null && e < t ? 1 : 3, "book", e != null && e < t ? `Booked to sail ${fD(d.etd)} but not shipped yet: get the B/L from the mill` : `Booked${d.vessel ? ` · ${d.vessel}` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""}: waiting for the B/L`); }
     else if (p != null && p < t && (left == null || left >= 0)) push(2, "book", `Production date ${fD(d.prodDate)} passed: confirm with the mill it finished${left != null ? ` · booking due by ${fDn(sb)}` : ""}`);
     else if (left != null && left < 0) push(1, "book", `Booking was due by ${fDn(sb)} and there is none: check with the mill why it hasn't been booked`);
     else if (left != null && left <= 21) push(2, "book", `Booking needed by ${fDn(sb)} (${left} day${left === 1 ? "" : "s"} left)${d.booking === "asked" ? " (asked the mill)" : ""}: chase the mill`);
@@ -219,7 +222,7 @@ function reportChecks(d: Deal, lo: Deal | null, t: number, a?: any) {
     else push(3, "book", "No production date or ETA: get them from the mill");
   }
   if (sh) {
-    if (!has("shipping")) { const dd = docsDueDay(d); push(dd != null && dd < t ? 1 : 2, "docs", dd != null ? `Copy of documents ${dd < t ? `was due ${fDn(dd)} (4 days after shipping)` : `due ${fDn(dd)}`}: get the B/L, invoice and packing list` : "Shipped: copy of documents (B/L) not attached"); }
+    if (!has("shipping")) { const dd = docsDueDay(d), over = dd == null || dd < t; push(dd != null && dd < t ? 1 : 2, "docs", dd != null ? `Copy of documents ${dd < t ? `was due ${fDn(dd)} (4 days after shipping)` : `due ${fDn(dd)}`}: get the B/L, invoice and packing list` : "Shipped: copy of documents (B/L) not attached", !over); }
     if (!isArrived(d) && dn(d.eta) != null && dn(d.eta)! < t) push(1, "eta", `ETA ${fD(d.eta)} passed: confirm arrival`);
   }
   const late = lateOf(d, a);
@@ -235,7 +238,7 @@ function dailyReport(rows: any[], cfg: any): Msg[] {
   const lo = (d: Deal) => d.offerId ? byId.get(d.offerId) || null : null;
   const checks = deals.map((r: any) => ({ r, c: reportChecks(r.data, lo(r.data), t, assess(r.data, cfg)) }));
   const urgent = checks.filter(x => x.c.some(c => c.lv === 1)).length;
-  const n = (k: string) => checks.filter(x => x.c.some(c => c.k === k && c.lv < 3)).length;
+  const n = (k: string) => checks.filter(x => x.c.some((c: any) => c.k === k && c.lv < 3 && !c.soft)).length;
   const late = deals.reduce((s: number, r: any) => s + (r.data.cur === "EUR" ? 0 : lateOf(r.data, assess(r.data, cfg))), 0);
   const due = deals.reduce((s: number, r: any) => { const a = assess(r.data, cfg); return s + (r.data.cur === "EUR" || LATE_NOW.includes(a.label) ? 0 : dueIn(r.data, ym)); }, 0);
   const noDocs = deals.filter((r: any) => isShipped(r.data) && ![...(r.data.files || []), ...((lo(r.data) || {}).files || [])].some((f: any) => f.cat === "shipping")).length;

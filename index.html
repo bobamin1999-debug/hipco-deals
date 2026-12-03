@@ -328,7 +328,7 @@ button.st:hover{border-color:var(--brand);color:var(--brand);background:var(--sk
 .rp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .rp-h .mono{color:var(--muted);font-size:12.5px} .rp-s{display:block;color:var(--muted);font-size:12.5px;margin:3px 0 4px}
 .rp-row .pill{border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700} .pill.l1{background:#fbd6d6;color:#b02a1e} .pill.l2{background:#ffe9c2;color:#9a5c00} .pill.l3{background:#e3e9f3;color:#3c4a60} .pill.l0{background:#d8f1e1;color:#166c3b}
 .rp-l{margin:0;padding-left:18px;font-size:13.5px} .rp-l li{margin:2px 0} .rp-l li.v1{color:#b42318;font-weight:600} .rp-l li.v2{color:#7a4a00} .rp-ok{color:#166c3b;font-size:13px}
-.rp-soft{color:#9a5b00;font-size:11.5px;font-style:italic} .rp-doc td.c,.rp-doc th:not(:first-child){text-align:center!important} .rp-y{color:#166c3b;font-weight:700} .rp-n{color:#b42318;font-weight:700;font-size:16px} .rp-na{color:#9aa6bd;font-size:12px} .rp-soft{color:#9a5b00;font-size:11.5px;font-style:italic}
+.rp-who{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;color:#fff;vertical-align:1px} .rp-lama{background:#6d28d9} .rp-nadine{background:#0f766e} .rp-sales{background:#475569} .rp-jobs{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:700px){.rp-jobs{grid-template-columns:1fr}} .rp-job{border:1px solid #dde3ee;border-radius:10px;padding:8px 10px} .rp-job h4{margin:0 0 6px;font-size:14px} .rp-job ul{margin:0;padding-left:16px;font-size:12.5px} .rp-job li{margin:3px 0;cursor:pointer} .rp-job li.hot>span{color:#b42318;font-weight:600} .rp-job li.soft{opacity:.85} @media print{.rp-jobs{grid-template-columns:1fr 1fr}.rp-jobs-sec{break-inside:auto}} .rp-soft{color:#9a5b00;font-size:11.5px;font-style:italic} .rp-doc td.c,.rp-doc th:not(:first-child){text-align:center!important} .rp-y{color:#166c3b;font-weight:700} .rp-n{color:#b42318;font-weight:700;font-size:16px} .rp-na{color:#9aa6bd;font-size:12px} .rp-soft{color:#9a5b00;font-size:11.5px;font-style:italic}
 .rp-flow{display:flex;align-items:stretch;gap:0;margin:6px 0 4px;overflow-x:auto} .rp-flow .fb{flex:1 1 0;min-width:96px;background:var(--surface);border:1.5px solid var(--brand);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:1px}
 .rp-flow .fb i{font-style:normal;font-weight:800;color:#fff;background:var(--brand);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
 .rp-flow .fb b{font-size:12.5px;color:var(--brand)} .rp-flow .fb small{font-size:11px;color:var(--ink)}
@@ -1319,14 +1319,17 @@ const prodDay = (d, lo) => { const p = dn(d.prodDate); if (p != null) return p; 
 function docsDueDay(d) { const s = dn(d.shippedOn) ?? dn(d.etd) ?? (dn(d.eta) != null ? dn(d.eta) - TRANSIT_DAYS : null); return s != null ? s + DOCS_DAYS : null; }
 function reportChecks(d, lo, t, a) {
   const files = [...(Array.isArray(d.files) ? d.files : []), ...(lo && Array.isArray(lo.files) ? lo.files : [])];
-  const has = c => files.some(f => f.cat === c), out = [], push = (lv, k, txt) => out.push({lv, k, txt});
+  const has = c => files.some(f => f.cat === c), out = [], push = (lv, k, txt, soft = false) => out.push({lv, k, txt, soft});
   const signed = dn(d.signedOn || (lo && lo.signedOn)), age = signed != null ? t - signed : null;
   const sh = isShipped(d), stock = isStockDeal(d), booked = d.booking === "booked";
-  if (!has("signed")) push(has("pi") || sh ? 3 : 2, "copy", has("pi") || sh ? "Signed copy not attached yet (mill PI is there, so the offer is signed): attach it" : "Signed offer copy not attached");
-  if (!stock && !sh && !has("pi")) push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`);
+  if (!has("signed")) push(has("pi") || sh ? 3 : 2, "copy", has("pi") || sh ? "Signed copy not attached yet (mill PI is there, so the offer is signed): attach it" : "Signed offer copy not attached", has("pi") || sh);
+  /* the order is moving (production date, booking or vessel known) = the mill PI exists, it is only not attached (Bob 03.12.2026) */
+  const moving = !!(d.prodDate || d.booking === "asked" || d.booking === "booked" || d.vessel || d.etd);
+  if (!stock && !sh && !has("pi")) { if (moving) push(3, "pi", "Mill PI not attached (the order is moving, so it exists): attach it", true); else push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`); }
   if (!stock && !sh) {
     const p = dn(d.prodDate), sb = shipByDay(d, lo), left = sb != null ? sb - t : null;
-    if (booked) { const e = dn(d.etd); push(e != null && e < t ? 1 : 3, "book", e != null && e < t ? `Booked to sail ${fD(d.etd)} but not shipped yet: get the B/L from the mill` : `Booked${d.vessel ? ` · ${d.vessel}` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""}: waiting for the B/L`); }
+    if (!booked && (d.vessel || d.etd)) push(3, "book", `Booking known${d.vessel ? ` (${d.vessel})` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""} but not marked booked: update it`, true);
+    else if (booked) { const e = dn(d.etd); push(e != null && e < t ? 1 : 3, "book", e != null && e < t ? `Booked to sail ${fD(d.etd)} but not shipped yet: get the B/L from the mill` : `Booked${d.vessel ? ` · ${d.vessel}` : ""}${d.etd ? `, sails ${fD(d.etd)}` : ""}: waiting for the B/L`); }
     else if (p != null && p < t && (left == null || left >= 0)) push(2, "book", `Production date ${fD(d.prodDate)} passed: confirm with the mill it finished${left != null ? ` · booking due by ${fDn(sb)}` : ""}`);
     else if (left != null && left < 0) push(1, "book", `Booking was due by ${fDn(sb)} and there is none: check with the mill why it hasn't been booked`);
     else if (left != null && left <= 21) push(2, "book", `Booking needed by ${fDn(sb)} (${left} day${left === 1 ? "" : "s"} left)${d.booking === "asked" ? " (asked the mill)" : ""}: chase the mill`);
@@ -1334,7 +1337,7 @@ function reportChecks(d, lo, t, a) {
     else push(3, "book", "No production date or ETA: get them from the mill");
   }
   if (sh) {
-    if (!has("shipping")) { const dd = docsDueDay(d); push(dd != null && dd < t ? 1 : 2, "docs", dd != null ? `Copy of documents ${dd < t ? `was due ${fDn(dd)} (4 days after shipping)` : `due ${fDn(dd)}`}: get the B/L, invoice and packing list` : "Shipped: copy of documents (B/L) not attached"); }
+    if (!has("shipping")) { const dd = docsDueDay(d), over = dd == null || dd < t; push(dd != null && dd < t ? 1 : 2, "docs", dd != null ? `Copy of documents ${dd < t ? `was due ${fDn(dd)} (4 days after shipping)` : `due ${fDn(dd)}`}: get the B/L, invoice and packing list` : "Shipped: copy of documents (B/L) not attached", !over); }
     if (!isArrived(d) && dn(d.eta) != null && dn(d.eta) < t) push(1, "eta", `ETA ${fD(d.eta)} passed: confirm arrival`);
   }
   const late = lateOf(d, a);
@@ -1398,7 +1401,13 @@ function reportData(all) {
   const rows = scope.map(d => ({d, c: reportChecks(d, linkedOffer(d), t, d._a)}));
   rows.forEach(r => r.lv = r.c.reduce((m, x) => Math.min(m, x.lv), 9));
   rows.sort((a, b) => isArrived(a.d) - isArrived(b.d) || a.lv - b.lv || (signedDay(b.d) || 0) - (signedDay(a.d) || 0));
-  const cnt = k => rows.filter(r => r.c.some(x => x.k === k && x.lv < 3)).length;
+  const cnt = k => rows.filter(r => r.c.some(x => x.k === k && x.lv < 3 && !x.soft)).length;
+  const cntSoft = k => rows.filter(r => r.c.some(x => x.k === k && x.soft) && !r.c.some(x => x.k === k && !x.soft)).length;
+  /* who does what (Bob 03.12.2026): bookings + documents = Lama · mill PIs + payments = Nadine · signed client copies = sales */
+  const OWNER = {book: "Lama", docs: "Lama", eta: "Lama", pi: "Nadine", pay: "Nadine", copy: "Sales"};
+  const jobs = {Lama: [], Nadine: [], Sales: []};
+  rows.forEach(r => r.c.forEach(x => { const o = OWNER[x.k]; if (o && (x.lv < 3 || x.soft)) jobs[o].push({d: r.d, x}); }));
+  Object.values(jobs).forEach(l => l.sort((a, b) => !!a.x.soft - !!b.x.soft || a.x.lv - b.x.lv));
   /* money, all open offshore orders */
   const orders = deals.filter(d => d.stage === "order" || d.stage === "signed");
   const sum = (l, f = x => x.v) => l.reduce((o, x) => { if (x.d.cur === "EUR") o.eur += f(x); else o.usd += f(x); return o; }, {usd: 0, eur: 0});
@@ -1410,6 +1419,8 @@ function reportData(all) {
     return {d, v: balanceOf(d), td, rule, st, days: td == null ? null : td - t, stmt: duesOf(d), signedCopy: f.some(x => x.cat === "signed")};
   }).sort((a, b) => (a.d.client || "").localeCompare(b.d.client || "") || (a.td ?? 1e9) - (b.td ?? 1e9));
   const tSum = st => sum(termsList.filter(x => x.st === st));
+  termsList.filter(x => x.st === "soon").forEach(x => jobs.Nadine.push({d: x.d, x: {lv: 2, k: "paysoon", txt: `Payment ${money(x.v, x.d.cur)} due ${x.days === 0 ? "today" : fDn(x.td)}: remind the client`}}));
+  jobs.Nadine.sort((a, b) => !!a.x.soft - !!b.x.soft || a.x.lv - b.x.lv);
   const lateList = orders.map(d => ({d, v: lateOf(d, d._a), why: d._a && PAY_LATE.includes(d._a.label) ? `${d._a.label}${d._a.hint ? ` · ${d._a.hint}` : ""}` : "earlier months"})).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const dueList = orders.map(d => ({d, v: d._a && LATE_NOW.includes(d._a.label) ? 0 : dueIn(d, ym)})).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const ym2 = (() => { const [y, m] = ym.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`; })();
@@ -1431,22 +1442,24 @@ function reportData(all) {
   const waitList = notReal.filter(d => { const m = marginOf(d); return m && m.total; }).map(d => ({d, m: marginOf(d), miss: missWhat(d)}));
   const profit = margins.reduce((o, x) => { const v = x.m && x.m.total; if (v) { if (x.d.cur === "EUR") o.eur += v; else o.usd += v; } return o; }, {usd: 0, eur: 0});
   return {rows, urgent: rows.filter(r => r.lv === 1).length, scope, allN: deals.length,
-    noPI: cnt("pi"), noBook: cnt("book"), noCopy: cnt("copy"), noDocs: cnt("docs"),
+    noPI: cnt("pi"), noBook: cnt("book"), noCopy: cnt("copy"), noDocs: cnt("docs"), softPI: cntSoft("pi"), softBook: cntSoft("book"), softDocs: cntSoft("docs"), jobs,
     lateList, dueList, nextList, ym2, termsList, tLate: tSum("late"), tSoon: tSum("soon"), tLater: tSum("later"), tNa: tSum("na"), supList, noSup, late: sum(lateList), due: sum(dueList), next: sum(nextList), sup: sum(supList),
     margins, notReal, noCostList, waitList, profit, docs, noShipDocs: docs.filter(x => x.shipped && !x.docs).length};
 }
 function reportHTML(all) {
   const R = reportData(all);
   const both = o => `${o.usd || !o.eur ? usd(o.usd) : ""}${o.eur ? `${o.usd ? " + " : ""}€${Math.round(o.eur).toLocaleString("en-US")}` : ""}`;
-  const tile = (label, v, sub, cls = "") => `<div class="nb-tile ${cls}"><span>${esc(label)}</span><b>${v}</b><small>${sub}</small></div>`;
+  const tile = (label, v, sub, cls = "", who = "") => `<div class="nb-tile ${cls}"><span>${esc(label)}${who ? ` <i class="rp-who rp-${who.toLowerCase()}">${esc(who)}</i>` : ""}</span><b>${v}</b><small>${sub}</small></div>`;
+  const jobLi = ({d, x}) => `<li data-open="${esc(d._id)}" class="${x.soft ? "soft" : x.lv === 1 ? "hot" : ""}"><b>${esc(d.ref || d._id)}</b> ${esc(d.client || "")} <small>· ${esc(briefOf(d))}</small><br><span>${x.soft ? `<span class="rp-soft">(${esc(x.txt)})</span>` : esc(x.txt)}</span></li>`;
+  const jobBox = (who, title, l) => `<div class="rp-job"><h4><i class="rp-who rp-${who.toLowerCase()}">${esc(who)}</i> ${esc(title)} <small>${l.filter(j => !j.x.soft).length} to do${l.some(j => j.x.soft) ? ` · ${l.filter(j => j.x.soft).length} only to attach / update` : ""}</small></h4>${l.length ? `<ul>${l.map(jobLi).join("")}</ul>` : `<p class="note">Nothing.</p>`}</div>`;
   const N = R.rows.length, LV = {1: ["Urgent", "l1"], 2: ["This week", "l2"], 3: ["Follow up", "l3"], 9: ["OK", "l0"]};
   const tiles = `<div class="nb-tiles">
     ${tile("Urgent today", R.urgent, "orders with something to fix now", R.urgent ? "bad" : "good")}
-    ${tile("No signed mill PI", `${R.noPI} / ${N}`, "PI not attached", R.noPI ? "warn" : "good")}
-    ${tile("No booking", `${R.noBook} / ${N}`, "must ship soon or already late", R.noBook ? "warn" : "good")}
-    ${tile("Copy of documents missing", `${R.noShipDocs}`, "shipped orders without B/L / documents", R.noShipDocs ? "warn" : "good")}
-    ${tile("Client payments late", esc(both(R.late)), `${R.lateList.length} order${R.lateList.length === 1 ? "" : "s"} · by the signed terms`, R.late.usd || R.late.eur ? "bad" : "good")}
-    ${tile("Due in the next 14 days", esc(both(R.tSoon)), `${R.termsList.filter(x => x.st === "soon").length} orders · by the signed terms`, "warn")}
+    ${tile("No signed mill PI", `${R.noPI} / ${N}`, `really missing${R.softPI ? ` <span class="rp-soft">(+${R.softPI} only not attached)</span>` : ""}`, R.noPI ? "warn" : "good", "Nadine")}
+    ${tile("No booking", `${R.noBook} / ${N}`, `must ship soon or already late${R.softBook ? ` <span class="rp-soft">(+${R.softBook} booked, not entered)</span>` : ""}`, R.noBook ? "warn" : "good", "Lama")}
+    ${tile("Copy of documents missing", `${R.noDocs}`, `past the 4 days after shipping${R.softDocs ? ` <span class="rp-soft">(+${R.softDocs} not due yet)</span>` : ""}`, R.noDocs ? "warn" : "good", "Lama")}
+    ${tile("Client payments late", esc(both(R.late)), `${R.lateList.length} order${R.lateList.length === 1 ? "" : "s"} · by the signed terms`, R.late.usd || R.late.eur ? "bad" : "good", "Nadine")}
+    ${tile("Due in the next 14 days", esc(both(R.tSoon)), `${R.termsList.filter(x => x.st === "soon").length} orders · by the signed terms`, "warn", "Nadine")}
     ${tile("Profit on real orders", esc(both(R.profit)), `${R.margins.filter(x => x.m && x.m.total).length} of ${R.margins.length} real orders have a cost · signed + mill PI`, "good")}
   </div>`;
   const seg = "";
@@ -1489,7 +1502,10 @@ function reportHTML(all) {
     <h4 class="rp-h4">We pay suppliers (until ${esc(fM(R.ym2))}) · ${esc(both(R.sup))}</h4>${mlist(R.supList, x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.supplier || "Supplier")} <small>for ${esc(x.d.client)} ${esc(x.d.ref || "")} · ${esc(fM(x.m))}</small></td><td class="n"><b>${esc(money(x.v, x.d.cur))}</b></td></tr>`)}
     ${R.noSup ? `<p class="note">${R.noSup} open orders have no supplier payment terms yet (add them under Supplier payments).</p>` : ""}</div></section>`;
   return `<div class="page-h"><h2>Daily report</h2><span class="meta">Offshore · live · ${esc(fD(todayISO()))}</span><button type="button" class="btn sm no-print" data-print="1">Download PDF</button></div>
-    ${seg}${tiles}<section class="nb-sec"><h3>Order steps <small>always in this order: 1 → 7</small></h3>
+    ${seg}${tiles}<section class="nb-sec rp-jobs-sec"><h3>Who does what <small>today · red = urgent · (in brackets) = only attach or update, the order is moving</small></h3><div class="rp-jobs">
+      ${jobBox("Lama", "Bookings and copy of documents", R.jobs.Lama)}${jobBox("Nadine", "Mill PIs and client payments", R.jobs.Nadine)}</div>
+      ${R.jobs.Sales.length ? `<p class="note"><b>Sales:</b> attach the signed client copy for ${R.jobs.Sales.map(j => `${esc(j.d.ref || j.d._id)} (${esc(j.d.client || "")})`).join(" · ")}.</p>` : ""}</section>
+    <section class="nb-sec"><h3>Order steps <small>always in this order: 1 → 7</small></h3>
     <div class="rp-seq"><b>The sequence and the time between steps</b> <small>(approximate)</small>
       <div class="rp-flow">
         <div class="fb"><i>1</i><b>Client signed</b><small>Day 0 = signing date</small></div><div class="fa"><span>≤ ${PI_DAYS} days</span></div>
