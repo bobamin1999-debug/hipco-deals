@@ -148,7 +148,7 @@ function clientChange(id: string, o: Deal | null, n: Deal | null): Msg | null {
 /* ---------------------------------------------------------------- sending */
 
 /* ---------------------------------------------------------------- daily report (offshore only): same rules as reportChecks() in index.html */
-const REPORT_DAYS = 35, TRANSIT_DAYS = 35;
+const TRANSIT_DAYS = 35;
 const MONTH_IX: Record<string, number> = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
 function arrivalDay(d: Deal) {
   const e = dn(d.eta); if (e != null) return e;
@@ -233,8 +233,7 @@ function dailyReport(rows: any[], cfg: any): Msg[] {
   const linked = new Set(open.map((r: any) => r.data.offerId).filter(Boolean));
   const deals = open.filter((r: any) => !(r.data.sheet === "pending-offers" && linked.has(r.id)));
   const lo = (d: Deal) => d.offerId ? byId.get(d.offerId) || null : null;
-  const recent = deals.filter((r: any) => { const s = dn(r.data.signedOn || (lo(r.data) || {}).signedOn); return s != null && t - s <= REPORT_DAYS; });
-  const checks = recent.map((r: any) => ({ r, c: reportChecks(r.data, lo(r.data), t, assess(r.data, cfg)) }));
+  const checks = deals.map((r: any) => ({ r, c: reportChecks(r.data, lo(r.data), t, assess(r.data, cfg)) }));
   const urgent = checks.filter(x => x.c.some(c => c.lv === 1)).length;
   const n = (k: string) => checks.filter(x => x.c.some(c => c.k === k && c.lv < 3)).length;
   const late = deals.reduce((s: number, r: any) => s + (r.data.cur === "EUR" ? 0 : lateOf(r.data, assess(r.data, cfg))), 0);
@@ -251,11 +250,11 @@ function dailyReport(rows: any[], cfg: any): Msg[] {
     const next = deals.reduce((s: number, r: any) => s + (r.data.cur === "EUR" ? 0 : dueIn(r.data, ym2)), 0);
     const sup = deals.reduce((s: number, r: any) => s + Object.entries(r.data.supDues || {}).filter(([m]) => m <= ym2).reduce((x: number, [, v]) => x + (num(v) || 0), 0), 0);
     let profit = 0, withCost = 0;
-    for (const r of recent) { const d = r.data, c = (d.purchase != null ? d : lo(d)) || {}; const pr = num(d.price), b = num(c.purchase), q = num(d.qty);
+    for (const r of deals) { const d = r.data, c = (d.purchase != null ? d : lo(d)) || {}; const pr = num(d.price), b = num(c.purchase), q = num(d.qty);
       const m = String(c.margin || "").match(/\$([\d,]+)\/MT/); const mt = m ? Number(m[1].replace(/,/g, "")) : (isFinite(pr) && isFinite(b) ? pr - b : NaN);
       if (isFinite(mt) && isFinite(q) && d.cur !== "EUR") { profit += mt * q; withCost++; } }
     msgs.push({ title: `Weekly money · ${fD(todayISO())}`, url: RURL,
-      body: [`Profit on recent orders ${money(profit) || "$0"} (${withCost} with cost)`, `Late ${money(late) || "$0"}`, `Due ${fM(ym)} ${money(due) || "$0"}`, `Expected ${fM(ym2)} ${money(next) || "$0"}`, `To pay suppliers ${money(sup) || "$0"}`].join(" · ") });
+      body: [`Profit on open orders ${money(profit) || "$0"} (${withCost} with cost)`, `Late ${money(late) || "$0"}`, `Due ${fM(ym)} ${money(due) || "$0"}`, `Expected ${fM(ym2)} ${money(next) || "$0"}`, `To pay suppliers ${money(sup) || "$0"}`].join(" · ") });
   }
   return msgs;
 }

@@ -1229,10 +1229,10 @@ function numbersHTML(open) {
   return `<div class="page-h"><h2>Numbers</h2><span class="meta">${esc(S.biz === "local" ? "Beirut" : "Offshore")} · live · ${esc(fD(todayISO()))}</span></div>${tiles}${chart}${table}${ship}`;
 }
 /* ------------------------------------------------------------------ Daily report (offshore only, Bob 27.11.2026)
-   1) what is missing on each order signed in the last 35 days (signed copy, mill PI, booking, documents, payments)
+   1) what is missing on each open order (signed copy, mill PI, booking, documents, payments)
    2) margins of those orders   3) money: client payments late / due, supplier payments, the week ahead
    reportChecks() must stay identical to the one in supabase/functions/notify/index.ts (morning alert). */
-const REPORT_DAYS = 35, TRANSIT_DAYS = 35;
+const TRANSIT_DAYS = 35;
 const isStockDeal = d => /stock/i.test(`${d.product || ""} ${d.supplier || ""}`);
 /* month named in a note ("END JAN", "DEC/JAN" = the later one, "Production DEC 2026"): a day number */
 function noteDay(txt, endOfMonth) {
@@ -1350,11 +1350,11 @@ function reportData(all) {
   const linked = new Set(open.map(d => d.offerId).filter(Boolean));
   const deals = open.filter(d => !(isSheet(d) && linked.has(d._id)));
   const signedDay = d => dn(d.signedOn || (linkedOffer(d) || {}).signedOn);
-  const recent = deals.filter(d => { const s = signedDay(d); return s != null && t - s <= REPORT_DAYS; });
-  const scope = S.rAll ? deals.filter(d => !isArrived(d)) : recent;
+  /* all open orders (Bob 03.12.2026: no "last 35 days" rule); most urgent first, arrived orders at the bottom */
+  const scope = deals;
   const rows = scope.map(d => ({d, c: reportChecks(d, linkedOffer(d), t, d._a)}));
   rows.forEach(r => r.lv = r.c.reduce((m, x) => Math.min(m, x.lv), 9));
-  rows.sort((a, b) => a.lv - b.lv || (signedDay(b.d) || 0) - (signedDay(a.d) || 0));
+  rows.sort((a, b) => isArrived(a.d) - isArrived(b.d) || a.lv - b.lv || (signedDay(b.d) || 0) - (signedDay(a.d) || 0));
   const cnt = k => rows.filter(r => r.c.some(x => x.k === k && x.lv < 3)).length;
   /* money, all open offshore orders */
   const orders = deals.filter(d => d.stage === "order" || d.stage === "signed");
@@ -1387,7 +1387,7 @@ function reportData(all) {
   const noCostList = orders.filter(d => { const m = marginOf(d); return !(m && m.total); }).map(d => ({d, miss: isReal(d) ? "" : missWhat(d)}));
   const waitList = notReal.filter(d => { const m = marginOf(d); return m && m.total; }).map(d => ({d, m: marginOf(d), miss: missWhat(d)}));
   const profit = margins.reduce((o, x) => { const v = x.m && x.m.total; if (v) { if (x.d.cur === "EUR") o.eur += v; else o.usd += v; } return o; }, {usd: 0, eur: 0});
-  return {rows, urgent: rows.filter(r => r.lv === 1).length, scope, recentN: recent.length, allN: deals.filter(d => !isArrived(d)).length,
+  return {rows, urgent: rows.filter(r => r.lv === 1).length, scope, allN: deals.length,
     noPI: cnt("pi"), noBook: cnt("book"), noCopy: cnt("copy"), noDocs: cnt("docs"),
     lateList, dueList, nextList, ym2, termsList, tLate: tSum("late"), tSoon: tSum("soon"), tLater: tSum("later"), tNa: tSum("na"), supList, noSup, late: sum(lateList), due: sum(dueList), next: sum(nextList), sup: sum(supList),
     margins, notReal, noCostList, waitList, profit, docs, noShipDocs: docs.filter(x => x.shipped && !x.docs).length};
@@ -1406,7 +1406,7 @@ function reportHTML(all) {
     ${tile("Due in the next 14 days", esc(both(R.tSoon)), `${R.termsList.filter(x => x.st === "soon").length} orders · by the signed terms`, "warn")}
     ${tile("Profit on real orders", esc(both(R.profit)), `${R.margins.filter(x => x.m && x.m.total).length} of ${R.margins.length} real orders have a cost · signed + mill PI`, "good")}
   </div>`;
-  const seg = `<div class="pl-seg rp-seg no-print" role="tablist"><button type="button" data-rall="0" aria-selected="${!S.rAll}">Signed in the last ${REPORT_DAYS} days<small>${R.recentN} orders</small></button><button type="button" data-rall="1" aria-selected="${!!S.rAll}">All open orders<small>${R.allN} not arrived</small></button></div>`;
+  const seg = "";
   const ICON = {done: "✓", due: "●", late: "!", wait: "○", na: "–"};
   const rows = R.rows.map(({d, c, lv}) => {
     const [lt, lc] = LV[lv] || LV[9], P = stepsOf(d, linkedOffer(d), T()), pay = c.find(x => x.k === "pay");
@@ -1463,7 +1463,6 @@ function reportHTML(all) {
     ${docsSec}${margins}${money3}`;
 }
 document.addEventListener("click", e => {
-  const a = e.target.closest("[data-rall]"); if (a) { S.rAll = a.dataset.rall === "1"; render(); return; }
   if (e.target.closest("[data-print]")) { window.print(); return; }
 });
 /* ------------------------------------------------------------------ reminders: what to do, in words */
