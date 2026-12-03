@@ -449,6 +449,23 @@ img{max-width:100%}
 .sync{font-size:12px;color:var(--muted)}
 .sync.off{color:var(--amber);font-weight:600}
 .acct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+
+/* report v49 (Bob 03.12.2026): Lama cards in purple, Nadine table, page-1 tiles one under the other in print */
+.rp-jobs>.rp-job{min-width:0} .lm-l{list-style:none;padding:0!important;margin:0} .rp-job li.lm{border:1px solid #e4defa;border-left:4px solid #a78bfa;border-radius:8px;padding:6px 9px;margin:0 0 7px;background:#fff}
+.rp-job li.lm.hot{border-left-color:#6d28d9;background:#faf8ff} .rp-job li.lm.soft{border-left-color:#d6d3e0;opacity:.9}
+.lm-miss{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px} .lm-miss b{color:#5b21b6;font-size:13px;text-transform:uppercase;letter-spacing:.02em} .rp-job li.lm.soft .lm-miss b{color:#6b6880}
+.lm-urg{background:#6d28d9;color:#fff;border-radius:5px;font-size:10.5px;font-weight:700;padding:0 6px} .lm-txt{color:#3b3550;font-size:12.5px;flex-basis:100%}
+.lm-ord{margin-top:4px;padding-top:4px;border-top:1px dashed #e4defa;color:#1e293b;font-size:12.5px} .lm-ord small{display:block;color:#475569;font-size:11.5px}
+.nd-t th,.nd-t td{white-space:nowrap;text-align:left!important} .nd-t th.n,.nd-t td.n{text-align:right!important} .nd-t td small{font-size:inherit;color:#334155} .nd-t td:nth-child(5),.nd-t td:last-child{white-space:normal} .nd-t tr.soft{opacity:.75} .nd-pay,.nd-late{color:#6d28d9} .nd-paysoon{color:#9a5b00} .nd-pi{color:#0f766e}
+@media (max-width:640px){.nd-t th,.nd-t td{display:table-cell!important}.nd-t th:nth-child(6),.nd-t td:nth-child(6),.nd-t th:nth-child(8),.nd-t td:nth-child(8){display:none!important}.nd-t td:nth-child(5){min-width:120px}.nd-t td:last-child{min-width:150px}}
+@media print{
+ .nb-tiles{grid-template-columns:1fr!important;gap:7px!important;margin:6px 0 0!important}
+ .nb-tiles .nb-tile{display:grid!important;grid-template-columns:330px 260px 1fr;align-items:center;column-gap:14px;padding:16px 18px!important;border:1px solid #cfd8e6;border-radius:10px}
+ .nb-tiles .nb-tile span{font-size:15px;font-weight:700} .nb-tiles .nb-tile b{font-size:24px!important} .nb-tiles .nb-tile small{font-size:12px}
+ .rp-job li.lm{break-inside:avoid;margin:0 0 8px!important;padding:7px 11px} .lm-miss b{font-size:14px} .lm-txt{font-size:13px} .lm-ord{font-size:13px} .lm-ord small{font-size:11.5px}
+ .rp-job ul.lm-l{columns:2;column-gap:14px;padding:0!important}
+ .nd-t{font-size:10px!important} .nd-t td,.nd-t th{padding:4px 5px!important} .nd-t tr{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -1482,6 +1499,21 @@ function reportHTML(all) {
   const both = o => `${o.usd || !o.eur ? usd(o.usd) : ""}${o.eur ? `${o.usd ? " + " : ""}€${Math.round(o.eur).toLocaleString("en-US")}` : ""}`;
   const tile = (label, v, sub, cls = "", who = "") => `<div class="nb-tile ${cls}"><span>${esc(label)}${who ? ` <i class="rp-who rp-${who.toLowerCase()}">${esc(who)}</i>` : ""}</span><b>${v}</b><small>${sub}</small></div>`;
   const jobLi = ({d, x}) => `<li data-open="${esc(d._id)}" class="${x.soft ? "soft" : x.lv === 1 ? "hot" : ""}"><b>${esc(d.ref || d._id)}</b> ${esc(d.client || "")} <small>· ${esc(briefOf(d))}</small><br><span>${x.soft ? `<span class="rp-soft">(${esc(x.txt)})</span>` : esc(x.txt)}</span></li>`;
+  /* Lama's list (Bob 03.12.2026): what's missing on top, the order under it; purple, no red/blue */
+  const MISS = {book: "Booking missing", docs: "Copy of documents missing", eta: "Arrival to confirm"};
+  const lamaLi = ({d, x}) => `<li data-open="${esc(d._id)}" class="lm ${x.soft ? "soft" : x.lv === 1 ? "hot" : ""}"><div class="lm-miss"><b>${esc(MISS[x.k] || "To do")}</b>${x.lv === 1 && !x.soft ? ` <span class="lm-urg">urgent</span>` : ""}<span class="lm-txt">${x.soft ? `(${esc(x.txt)})` : esc(x.txt)}</span></div><div class="lm-ord"><b>${esc(d.ref || d._id)}</b> · ${esc(d.client || "")}<small>${esc([briefOf(d), d.supplier, d.vessel ? `vessel ${d.vessel}` : "", d.eta ? `ETA ${fD(d.eta)}` : d.etaNote ? `ETA ${d.etaNote}` : ""].filter(Boolean).join(" · "))}</small></div></li>`;
+  const lamaBox = l => `<div class="rp-job rp-lamab"><h4><i class="rp-who rp-lama">Lama</i> Bookings and copy of documents <small>${l.filter(j => !j.x.soft).length} to do${l.some(j => j.x.soft) ? ` · ${l.filter(j => j.x.soft).length} only to attach / update` : ""}</small></h4>${l.length ? `<ul class="lm-l">${l.map(lamaLi).join("")}</ul>` : `<p class="note">Nothing.</p>`}</div>`;
+  /* Nadine's list as a table (Bob 03.12.2026): it feeds the collections / supplier payments report */
+  const nadBox = l => { const TY = {pi: "Mill PI", pay: "Payment late", paysoon: "Payment due"}, ord = {pay: 0, paysoon: 1, pi: 2};
+    const L = [...l].sort((a, b) => (ord[a.x.k] ?? 3) - (ord[b.x.k] ?? 3) || !!a.x.soft - !!b.x.soft);
+    const amt = j => { if (j.x.k === "pay") { const y = R.lateList.find(z => z.d === j.d); return y ? y.v : null; } if (j.x.k === "paysoon") { const y = R.termsList.find(z => z.d === j.d && z.st === "soon"); return y ? y.v : null; } return null; };
+    const due = j => { const y = R.termsList.find(z => z.d === j.d); return j.x.k === "pi" ? null : y && y.td != null ? y : null; };
+    const tot = k => { const o = {usd: 0, eur: 0}; L.filter(j => j.x.k === k).forEach(j => { const v = amt(j) || 0; if (j.d.cur === "EUR") o.eur += v; else o.usd += v; }); return o; };
+    const tr = (j, i) => { const v = amt(j), y = due(j), dd = y ? y.td - T() : null;
+      return `<tr data-open="${esc(j.d._id)}" class="rp-tr ${j.x.soft ? "soft" : ""}"><td class="n">${i + 1}</td><td><b class="nd-${j.x.k}">${esc(TY[j.x.k] || "To do")}</b></td><td class="mono"><b>${esc(j.d.ref || j.d._id)}</b></td><td>${esc(j.d.client || "")}</td><td>${esc(briefOf(j.d))}</td><td>${esc(supName(j.d.supplier) || j.d.supplier || "—")}</td><td class="n">${v != null ? `<b>${esc(money(v, j.d.cur))}</b>` : "—"}</td><td class="n">${esc(j.d.cur || "USD")}</td><td>${y ? esc(fDn(y.td)) : "—"}</td><td class="n">${dd == null ? "—" : dd < 0 ? `<b class="nd-late">${-dd} late</b>` : dd === 0 ? "today" : `in ${dd}`}</td><td><small>${j.x.soft ? `(${esc(j.x.txt)})` : esc(j.x.txt)}</small></td></tr>`; };
+    return `<div class="rp-job rp-nadb"><h4><i class="rp-who rp-nadine">Nadine</i> Mill PIs and client payments <small>${l.filter(j => !j.x.soft).length} to do</small></h4>${L.length ? `<div class="nb-tw"><table class="nb-t nd-t"><thead><tr><th>#</th><th>Type</th><th>Order</th><th>Client</th><th>Product · qty</th><th>Supplier</th><th class="n">Amount</th><th>Cur.</th><th>Due date</th><th class="n">Days</th><th>To do</th></tr></thead><tbody>${L.map(tr).join("")}
+      <tr class="tot"><td colspan="6">Client payments late</td><td class="n"><b>${esc(both(tot("pay")))}</b></td><td colspan="4"></td></tr>
+      <tr class="tot"><td colspan="6">Client payments due in the next 14 days</td><td class="n"><b>${esc(both(tot("paysoon")))}</b></td><td colspan="4"></td></tr></tbody></table></div>` : `<p class="note">Nothing.</p>`}</div>`; };
   const jobBox = (who, title, l) => `<div class="rp-job"><h4><i class="rp-who rp-${who.toLowerCase()}">${esc(who)}</i> ${esc(title)} <small>${l.filter(j => !j.x.soft).length} to do${l.some(j => j.x.soft) ? ` · ${l.filter(j => j.x.soft).length} only to attach / update` : ""}</small></h4>${l.length ? `<ul>${l.map(jobLi).join("")}</ul>` : `<p class="note">Nothing.</p>`}</div>`;
   const N = R.rows.length, LV = {1: ["Urgent", "l1"], 2: ["This week", "l2"], 3: ["Follow up", "l3"], 9: ["OK", "l0"]};
   const tiles = `<div class="nb-tiles">
@@ -1533,8 +1565,8 @@ function reportHTML(all) {
     <h4 class="rp-h4">We pay suppliers (until ${esc(fM(R.ym2))}) · ${esc(both(R.sup))}</h4>${mlist(R.supList, x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.supplier || "Supplier")} <small>for ${esc(x.d.client)} ${esc(x.d.ref || "")} · ${esc(fM(x.m))}</small></td><td class="n"><b>${esc(money(x.v, x.d.cur))}</b></td></tr>`)}
     ${R.noSup ? `<p class="note">${R.noSup} open orders have no supplier payment terms yet (add them under Supplier payments).</p>` : ""}</div></section>`;
   return `<div class="page-h"><h2>Daily report</h2><span class="meta">Offshore · live · ${esc(fD(todayISO()))}</span><button type="button" class="btn sm no-print" data-print="1">Download PDF</button></div>
-    ${seg}${tiles}<section class="nb-sec rp-jobs-sec"><h3>Who does what <small>today · red = urgent · (in brackets) = only attach or update, the order is moving</small></h3><div class="rp-jobs">
-      ${jobBox("Lama", "Bookings and copy of documents", R.jobs.Lama)}${jobBox("Nadine", "Mill PIs and client payments", R.jobs.Nadine)}</div>
+    ${seg}${tiles}<section class="nb-sec rp-jobs-sec"><h3>Who does what <small>today · purple = urgent · (in brackets) = only attach or update, the order is moving</small></h3><div class="rp-jobs">
+      ${lamaBox(R.jobs.Lama)}${nadBox(R.jobs.Nadine)}</div>
       ${R.jobs.Sales.length ? `<p class="note"><b>Sales:</b> attach the signed client copy for ${R.jobs.Sales.map(j => `${esc(j.d.ref || j.d._id)} (${esc(j.d.client || "")})`).join(" · ")}.</p>` : ""}</section>
     <section class="nb-sec"><h3>Order steps <small>always in this order: 1 → 7</small></h3>
     <div class="rp-seq"><b>The sequence and the time between steps</b> <small>(approximate)</small>
