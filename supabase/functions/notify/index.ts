@@ -207,7 +207,7 @@ function reportChecks(d: Deal, lo: Deal | null, t: number, a?: any) {
   const push = (lv: number, k: string, txt: string) => out.push({ lv, k, txt });
   const signed = dn(d.signedOn || (lo && lo.signedOn)), age = signed != null ? t - signed : null;
   const sh = isShipped(d), stock = isStockDeal(d), booked = d.booking === "booked";
-  if (!has("signed")) push(2, "copy", "Signed offer copy not attached");
+  if (!has("signed")) push(has("pi") || sh ? 3 : 2, "copy", has("pi") || sh ? "Signed copy not attached yet (mill PI is there, so the offer is signed): attach it" : "Signed offer copy not attached");
   if (!stock && !sh && !has("pi")) push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`);
   if (!stock && !sh) {
     const p = dn(d.prodDate), sb = shipByDay(d, lo), left = sb != null ? sb - t : null;

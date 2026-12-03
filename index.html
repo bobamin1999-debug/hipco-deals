@@ -346,7 +346,7 @@ button.st:hover{border-color:var(--brand);color:var(--brand);background:var(--sk
 .rs-done .ic{background:#1e9e50;color:#fff} .rs-due .ic{background:#d98e04;color:#fff} .rs-late .ic{background:#c0392b;color:#fff} .rs-wait .ic{background:#fff;color:#9aa6bd;border:1.5px solid #c3cbe0} .rs-na .ic{background:#eef1f7;color:#9aa6bd}
 td.rs-late small{color:#b42318;font-weight:600} td.rs-due small{color:#7a4a00} td.rs-cur{background:#fff4cf!important;box-shadow:inset 0 0 0 2px #14315c;position:relative} td.rs-cur.rs-late{background:#fde3e1!important} td.rs-cur small{color:var(--ink);font-weight:700} .now{display:block;width:max-content;background:#14315c;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.06em;border-radius:4px;padding:1px 5px;margin:0 0 3px} .phase{display:inline-block;margin-top:4px;background:#14315c;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
 td.rs-nx b{display:block} td.rs-nx.rs-late b{color:#b42318} td.rs-nx.rs-due b{color:#9a5b00} td.rs-nx.rs-done b{color:#166c3b} td.rs-nx span{font-size:12px} td.rs-nx .pay{color:#b42318;font-weight:600}
-.rp-hl{border:2px solid #f59e0b;background:#fff8e6;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:12.5px} .rp-hl p{margin:6px 0 2px} .rp-hl ul{margin:2px 0 4px;padding-left:18px} .rp-tag{display:inline-block;padding:1px 7px;border-radius:6px;font-weight:700;color:#fff;margin-right:4px} .rp-tag.bad{background:#b42318} .rp-tag.warn{background:#b7791f} .rp-terms .bad{color:#b42318} .rp-terms .warn{color:#9a5b00} .rp-terms .muted{color:#6b7280} .rp-cl td{background:#eef3fa;padding-top:7px!important} .rp-terms th{text-align:left;font-size:12px} .rp-h4{margin:14px 0 4px;font-size:14px} .rp-h4.bad{color:#b42318} .rp-h4.warn{color:#9a5b00} .rp-tr{cursor:pointer} .rp-seg{margin-bottom:12px}
+.sp-card{border:1px solid var(--line,#dde3ee);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card,#fff)} .sp-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline} .sp-h h3{margin:0;font-size:17px} .sp-owe{margin-left:auto;text-align:right} .sp-owe small{display:block;font-size:11px;color:#6b7280} .sp-m{font-size:12.5px;margin:6px 0} .sp-m.bad,.sp-card .bad{color:#b42318} .rp-hl{border:2px solid #f59e0b;background:#fff8e6;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:12.5px} .rp-hl p{margin:6px 0 2px} .rp-hl ul{margin:2px 0 4px;padding-left:18px} .rp-tag{display:inline-block;padding:1px 7px;border-radius:6px;font-weight:700;color:#fff;margin-right:4px} .rp-tag.bad{background:#b42318} .rp-tag.warn{background:#b7791f} .rp-terms .bad{color:#b42318} .rp-terms .warn{color:#9a5b00} .rp-terms .muted{color:#6b7280} .rp-cl td{background:#eef3fa;padding-top:7px!important} .rp-terms th{text-align:left;font-size:12px} .rp-h4{margin:14px 0 4px;font-size:14px} .rp-h4.bad{color:#b42318} .rp-h4.warn{color:#9a5b00} .rp-tr{cursor:pointer} .rp-seg{margin-bottom:12px}
 .page-h [data-print]{margin-left:auto}
 @media print{ @page{size:A4 landscape;margin:7mm} html,body{padding:0!important;margin:0!important} .wrap,main,#bands,#app{max-width:none!important;width:100%!important;padding:0!important;margin:0!important;gap:6px!important} .page-h{margin:0 0 4px} .page-h h2{font-size:16px} .nb-sec h3{font-size:12px;margin:0 0 4px} .note{font-size:8px;margin:3px 0 0} .nb-t{font-size:8.5px} .nb-t td,.nb-t th{padding:2px 4px!important} .nb-t td br+small,.nb-t small{font-size:7.5px} .rp-money{columns:3;column-gap:14px} .rp-money .rp-h4{break-after:avoid;margin:6px 0 2px;font-size:10px} .rp-money .nb-tw{break-inside:auto} .rp-doc td,.rp-doc th{padding:1px 4px!important} .rp-steps td{padding:3px 4px} .rp-doc{font-size:8px} .rp-doc tbody{column-count:1} .rp-seq{font-size:8.5px;padding:5px 8px} .rp-flow .fb{min-width:0;padding:3px 5px} .rp-flow .fb b{font-size:8.5px} .rp-flow .fb small{font-size:7.5px} .rp-flow .fa{flex-basis:54px} .rp-flow .fa span{font-size:7.5px;margin-top:-20px} .rp-ex{font-size:8px} .rp-steps{min-width:0;font-size:9px} .rp-steps td small{font-size:8px} .rp-steps th{font-size:8px} .rp-steps col.c-or{width:120px} .rp-steps col.c-nx{width:120px} .rp-steps col.c-lv{width:52px} .ic{width:15px;height:15px;font-size:9px} .rp-steps tr{break-inside:avoid} td.rs-nx span,td.rs-nx b{font-size:8.5px} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} body{background:#fff} .top,.tabs,.pipe,#attn,#tools,.no-print,#biz,.toast,#scrim,#install,footer,.foot,details{display:none!important} .nb-sec,.nb-tile{box-shadow:none} .nb-tile{break-inside:avoid;padding:8px 10px} .nb-tile b{font-size:18px} .nb-tiles{grid-template-columns:repeat(4,1fr)!important;gap:6px;margin-bottom:8px} .nb-sec{break-inside:auto;padding:8px 10px} .nb-tw{overflow:visible} }
 .btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none;text-align:center} .btn.wa:hover{background:#17834a}
@@ -569,7 +569,7 @@ const CLIP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const S = {db:null, files:null, assets:null, downloads:null, canWrite:false, loaded:false, deals:new Map(), clients:new Map(), cfg:{...DEFAULTS},
   q:"", fs:"", fl:"", tab:"home", prices:{}, pf:"", pq:"", pOld:false, collapsed:{}, limit:{}, openId:null, busy:{}};
 try { const c = JSON.parse(localStorage.getItem("hipco-deals-ui")||"{}"); S.collapsed = c.collapsed||{}; S.installHidden = !!c.installHidden; S.tab = c.tab || "home"; } catch(e) {}
-const TABS = ["report","numbers","home","week","offers","check","clients","deals","prices"];   // focus: reminders (inquiries dropped, Nov 2026)
+const TABS = ["report","numbers","home","week","offers","check","clients","deals","prices","suppliers"];   // focus: reminders (inquiries dropped, Nov 2026)
 /* phone back button: business chooser is the root; then Overview {b}, a tab {t}, an open deal {m}.
    "back" closes the deal, then returns to Overview, then to the chooser. */
 S.tab = "home"; S.biz = null;
@@ -948,13 +948,13 @@ function renderInner() {
   $("#attn").innerHTML = `<span class="lbl">Needs attention</span>` + chip("1","l1","Urgent",cnt(1)) + chip("2","l2","This week",cnt(2)) +
     chip("3","l3","Sales follow-up",cnt(3)) + chip("arr","l4","Arriving in 30 days",arr) +
     (S.fl ? `<button type="button" class="btn ghost sm" data-f="">Show all</button>` : "");
-  const TAB_SHORT = {report:"Report", numbers:"Money", week:"Week", deals:"Ships", offers:"Offers", check:"Missing", clients:"Clients", prices:"Prices", home:"Today"};   // short labels when 7 tabs don't fit a phone
-  const TAB_LBL = {report:"Daily report", numbers:"Numbers", home:"Today", week:"This week", offers:"Offers", check:"Missing", clients:"Clients", deals:"Shipments", prices:"Prices"};
+  const TAB_SHORT = {report:"Report", numbers:"Money", week:"Week", deals:"Ships", offers:"Offers", check:"Missing", clients:"Clients", prices:"Prices", suppliers:"Supp.", home:"Today"};   // short labels when 7 tabs don't fit a phone
+  const TAB_LBL = {report:"Daily report", numbers:"Numbers", home:"Today", week:"This week", offers:"Offers", check:"Missing", clients:"Clients", deals:"Shipments", prices:"Prices", suppliers:"Suppliers"};
   const urgent = st => open.filter(d => (st ? d.stage === st : true) && d._a.level === 1).length;
-  if (S.tab === "report" && S.biz !== "offshore") S.tab = "home";
-  $("#tabs").innerHTML = TABS.filter(k => k !== "report" || S.biz === "offshore").map(k => {
+  if ((S.tab === "report" || S.tab === "suppliers") && S.biz !== "offshore") S.tab = "home";
+  $("#tabs").innerHTML = TABS.filter(k => (k !== "report" && k !== "suppliers") || S.biz === "offshore").map(k => {
     const nonOffer = open.filter(d => !inOffers(d));
-    const n = k === "report" ? reportData(all).urgent : k === "numbers" ? short$(numbersData(open).collect.usd) : k === "home" ? nonOffer.filter(d => d._a.level === 1).length : k === "week" ? nonOffer.filter(d => d._a.level === 2 || d._a.level === 3).length : k === "offers" ? open.filter(d => d.stage === "offer").length : k === "check" ? missingGroups(open).reduce((x, g) => x + missCount(g), 0) : k === "prices" ? plRows("current").length : k === "clients" ? new Set(open.filter(d => d.stage !== "offer").map(d => clientKey(d.client))).size : open.filter(d => d.stage !== "offer").length;
+    const n = k === "suppliers" ? new Set(all.filter(d => (d.stage === "order" || d.stage === "signed") && !isSheet(d)).map(d => supKey(costOf(d).supplier || d.supplier)).filter(Boolean)).size : k === "report" ? reportData(all).urgent : k === "numbers" ? short$(numbersData(open).collect.usd) : k === "home" ? nonOffer.filter(d => d._a.level === 1).length : k === "week" ? nonOffer.filter(d => d._a.level === 2 || d._a.level === 3).length : k === "offers" ? open.filter(d => d.stage === "offer").length : k === "check" ? missingGroups(open).reduce((x, g) => x + missCount(g), 0) : k === "prices" ? plRows("current").length : k === "clients" ? new Set(open.filter(d => d.stage !== "offer").map(d => clientKey(d.client))).size : open.filter(d => d.stage !== "offer").length;
     const u = 0;
     return `<button type="button" data-tab="${k}" ${S.tab===k?'aria-current="page"':""}><b>${n}</b><span class="tl">${TAB_SHORT[k] ? `<span class="tl-l">${TAB_LBL[k]}</span><span class="tl-s">${TAB_SHORT[k]}</span>` : TAB_LBL[k]}${u?` <span class="dotn">${u}</span>`:""}</span></button>`;
   }).join("");
@@ -967,6 +967,7 @@ function renderInner() {
   if (S.tab === "check") { $("#bands").innerHTML = checkHTML(open); return; }
   if (S.tab === "numbers") { $("#bands").innerHTML = numbersHTML(open); return; }
   if (S.tab === "report") { $("#bands").innerHTML = reportHTML(all); return; }
+  if (S.tab === "suppliers") { $("#bands").innerHTML = suppliersHTML(all); return; }
   $("#bands").innerHTML = shipmentsHTML(open.filter(d => !inOffers(d)), all.filter(d => d.stage === "closed"));
 }
 /* ------------------------------------------------------------------ shipments: nearest arrival first, with filters */
@@ -1228,6 +1229,48 @@ function numbersHTML(open) {
   const ship = `<section class="nb-sec"><h3>Goods</h3><div class="nb-tiles sm">${tile("Not shipped yet", N.notShipped, "value of orders still at the mill")}${tile("On the way", N.onWay, "shipped, not arrived")}</div></section>`;
   return `<div class="page-h"><h2>Numbers</h2><span class="meta">${esc(S.biz === "local" ? "Beirut" : "Offshore")} · live · ${esc(fD(todayISO()))}</span></div>${tiles}${chart}${table}${ship}`;
 }
+
+/* ------------------------------------------------------------------ Suppliers (offshore only, Bob 03.12.2026): what we buy from each one, what we owe, price history */
+const supName = v => String(v || "").split(" · ")[0].replace(/\s*\(.*$/, "").trim();
+const supKey = v => supName(v).toUpperCase();
+function suppliersHTML(all) {
+  const both = o => `${o.usd || !o.eur ? money(o.usd) : ""}${o.eur ? `${o.usd ? " + " : ""}€${Math.round(o.eur).toLocaleString("en-US")}` : ""}`.replace(/^—$/, "$0");
+  const pm = (v, cur) => `${cur === "EUR" ? "€" : "$"}${Number(v).toLocaleString("en-US", {maximumFractionDigits: 2})}`;
+  const groups = new Map(), add = (k, name) => { if (!groups.has(k)) groups.set(k, {name, orders: [], hist: []}); return groups.get(k); };
+  for (const d of all) {
+    if (isSheet(d) || d.stage === "offer") continue;
+    const c = costOf(d), name = supName(c.supplier || d.supplier); if (!name) continue;
+    const g = add(supKey(name), name), buy = num(c.purchase), q = num(d.qty), day = d.piOn || d.signedOn || (linkedOffer(d) || {}).signedOn || d.offerDate;
+    if (d.stage !== "closed") g.orders.push({d, buy, q, cost: isFinite(buy) && isFinite(q) ? buy * q : null, paid: num(d.supPaid) || 0, paidSet: d.supPaid != null && d.supPaid !== ""});
+    if (isFinite(buy)) g.hist.push({day, what: briefOf(d).replace(/ · [$€][\d,.]+\/MT$/, ""), price: buy, cur: d.cur, ref: d.ref || d._id, src: "order"});
+  }
+  for (const which of ["current", "older"]) for (const r of plRows(which)) {
+    const k = supKey(String(r.s || "").replace(/^NEW · /, "")); const g = [...groups.keys()].find(x => x && (k.includes(x) || x.includes(k)));
+    if (!g) continue; const p = plLow(r); if (!p) continue;
+    groups.get(g).hist.push({day: r.d, what: [PL_LABEL(r.p), r.b, r.g].filter(Boolean).join(" · "), price: p[1], cur: p[2] === "EUR" ? "EUR" : "USD", ref: which === "current" ? "price list" : "older price list", src: "list"});
+  }
+  const list = [...groups.values()].filter(g => g.orders.length || g.hist.length).sort((a, b) => b.orders.reduce((s, x) => s + (x.cost || 0), 0) - a.orders.reduce((s, x) => s + (x.cost || 0), 0));
+  const tot = l => l.reduce((o, x) => { if (x.cost == null) return o; const k = x.d.cur === "EUR" ? "eur" : "usd"; o[k] += x.cost - x.paid; return o; }, {usd: 0, eur: 0});
+  const allOwe = tot(list.flatMap(g => g.orders)), anyPaid = list.some(g => g.orders.some(x => x.paidSet));
+  const sel = S.supSel && groups.has(S.supSel) ? S.supSel : "";
+  const card = g => { const owe = tot(g.orders), noCost = g.orders.filter(x => x.cost == null), months = {};
+    g.orders.forEach(x => Object.entries(x.d.supDues && typeof x.d.supDues === "object" ? x.d.supDues : {}).forEach(([m, v]) => { if (num(v) > 0) months[m] = (months[m] || 0) + num(v); }));
+    const hist = g.hist.filter(h => h.day).sort((a, b) => String(b.day).localeCompare(String(a.day))).slice(0, 25);
+    return `<article class="sp-card"><header class="sp-h"><h3>${esc(g.name)}</h3><span class="mono">${g.orders.length} open order${g.orders.length === 1 ? "" : "s"} · ${esc(mt(g.orders.reduce((s, x) => s + (isFinite(x.q) ? x.q : 0), 0)))} MT</span>
+      <span class="sp-owe">To pay <b>${esc(both(owe))}</b>${g.orders.some(x => x.paidSet) ? "" : `<small>no payments entered yet</small>`}</span></header>
+      ${Object.keys(months).length ? `<p class="sp-m">Due by month: ${Object.keys(months).sort().map(m => `${esc(fM(m))} ${esc(money(months[m]))}`).join(" · ")}</p>` : ""}
+      ${g.orders.length ? `<div class="nb-tw"><table class="nb-t"><thead><tr><th>Order</th><th>Client</th><th class="n">MT</th><th class="n">Buy</th><th class="n">Cost</th><th class="n">Paid</th><th>Status</th></tr></thead><tbody>${g.orders.map(x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td><b>${esc(x.d.ref || x.d._id)}</b><br><small>${esc(briefOf(x.d).replace(/ · [$€][\d,.]+\/MT$/, ""))}</small></td><td>${esc(x.d.client || "")}</td><td class="n">${esc(mt(x.q))}</td><td class="n">${isFinite(x.buy) ? esc(pm(x.buy, x.d.cur)) : `<b class="bad">no cost</b>`}</td><td class="n">${x.cost != null ? esc(money(x.cost, x.d.cur)) : "—"}</td><td class="n">${x.paidSet ? esc(money(x.paid, x.d.cur)) : "—"}</td><td>${isArrived(x.d) ? "Arrived" : isShipped(x.d) ? "Shipped" : hasPI(x.d) ? "Mill PI ✓ · not shipped" : "No mill PI yet"}${x.d.supTerms ? `<br><small>${esc(x.d.supTerms)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${noCost.length ? `<p class="sp-m bad">No buying price on ${noCost.map(x => esc(x.d.ref || x.d._id)).join(", ")} → add it from the mill PI.</p>` : ""}
+      ${hist.length ? `<details class="closed-box" ${sel ? "open" : ""}><summary>Price history (${hist.length})</summary><div class="nb-tw"><table class="nb-t"><thead><tr><th>Date</th><th>What</th><th class="n">Price / MT</th><th>From</th></tr></thead><tbody>${hist.map(h => `<tr><td class="mono">${esc(fD(h.day))}</td><td>${esc(h.what)}</td><td class="n"><b>${esc(pm(h.price, h.cur))}</b></td><td><small>${esc(h.ref)}</small></td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    </article>`; };
+  const chips = `<div class="sf-chips pl-chips"><button type="button" class="sf-chip ${!sel ? "on" : ""}" data-sup=""><span class="sf-l">All suppliers</span><b>${list.length}</b></button>${list.map(g => `<button type="button" class="sf-chip ${sel === supKey(g.name) ? "on" : ""}" data-sup="${esc(supKey(g.name))}"><span class="sf-l">${esc(g.name)}</span><b>${g.orders.length}</b></button>`).join("")}</div>`;
+  return `<section class="band"><div class="page-h"><h2>Suppliers</h2><span class="meta">Offshore · open orders, what we owe, price history</span></div>
+    <div class="nb-tiles"><div class="nb-tile"><span>We still owe suppliers</span><b>${esc(both(allOwe))}</b><small>${anyPaid ? "cost of open orders minus what's paid" : "cost of open orders · no supplier payments entered yet"}</small></div>
+    <div class="nb-tile"><span>Suppliers with open orders</span><b>${list.filter(g => g.orders.length).length}</b><small>${list.reduce((s, g) => s + g.orders.length, 0)} orders</small></div></div>
+    ${chips}${(sel ? list.filter(g => supKey(g.name) === sel) : list).map(card).join("") || `<div class="empty"><span>No supplier on any order yet.</span></div>`}
+    <p class="note">Paid = "Paid to supplier so far" on each order (Supplier payments). Price history = buying prices on our orders + the price list.</p></section>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-sup]"); if (!b) return; S.supSel = b.dataset.sup; render(); window.scrollTo({top: 0}); });
 /* ------------------------------------------------------------------ Daily report (offshore only, Bob 27.11.2026)
    1) what is missing on each open order (signed copy, mill PI, booking, documents, payments)
    2) margins of those orders   3) money: client payments late / due, supplier payments, the week ahead
@@ -1279,7 +1322,7 @@ function reportChecks(d, lo, t, a) {
   const has = c => files.some(f => f.cat === c), out = [], push = (lv, k, txt) => out.push({lv, k, txt});
   const signed = dn(d.signedOn || (lo && lo.signedOn)), age = signed != null ? t - signed : null;
   const sh = isShipped(d), stock = isStockDeal(d), booked = d.booking === "booked";
-  if (!has("signed")) push(2, "copy", "Signed offer copy not attached");
+  if (!has("signed")) push(has("pi") || sh ? 3 : 2, "copy", has("pi") || sh ? "Signed copy not attached yet (mill PI is there, so the offer is signed): attach it" : "Signed offer copy not attached");
   if (!stock && !sh && !has("pi")) push(age != null && age > PI_DAYS ? 1 : 2, "pi", `No signed mill PI${age != null ? ` (client signed ${age} day${age === 1 ? "" : "s"} ago)` : ""}: ask the mill for it`);
   if (!stock && !sh) {
     const p = dn(d.prodDate), sb = shipByDay(d, lo), left = sb != null ? sb - t : null;
@@ -1312,7 +1355,7 @@ function stepsOf(d, lo, t) {
   const prod = dn(d.prodDate), pd = prodDay(d, lo), pn = d.prodNote || (isProdNote(d.etaNote) ? d.etaNote : ""), sb = shipByDay(d, lo), eta = dn(d.eta) ?? (isProdNote(d.etaNote) ? null : noteDay(d.etaNote, false));
   const inD = n => { const k = n - t; return k === 0 ? "today" : k > 0 ? `in ${k} day${k === 1 ? "" : "s"}` : `${-k} day${k === -1 ? "" : "s"} late`; };
   const S = [];
-  S.push(has("signed") ? {st: "done", txt: signedOn ? fD(signedOn) : "copy attached"} : {st: "late", txt: `${signedOn ? `signed ${fD(signedOn)} · ` : ""}copy not attached`});
+  S.push(has("signed") ? {st: "done", txt: signedOn ? fD(signedOn) : "copy attached"} : {st: pi ? "next" : "late", txt: `${signedOn ? `signed ${fD(signedOn)} · ` : ""}copy not attached${pi ? " (attach it)" : ""}`});
   if (stock) { S.push({st: "na", txt: "our stock"}, {st: "na", txt: "our stock"}, {st: "na", txt: "our stock"}, {st: "na", txt: "our stock"}); }
   else {
     const piLate = sDay != null && t - sDay > PI_DAYS;
@@ -1416,9 +1459,9 @@ function reportHTML(all) {
       ${P.S.map((x, i) => `<td class="rs rs-${x.st}${P.next && P.next.i === i ? " rs-cur" : ""}">${P.next && P.next.i === i ? `<span class="now">NOW</span>` : ""}<span class="ic">${ICON[x.st]}</span><small>${esc(x.txt)}</small></td>`).join("")}
       <td class="rs-nx rs-${P.next ? P.next.st : "done"}">${nx}${pay ? `<br><span class="pay">${esc(pay.txt)}</span>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="10">No orders in this view.</td></tr>`;
   const mrows = R.margins.map(({d, m}) => { const c = costOf(d), low = m && m.pct < 3;
-    return `<tr><td>${esc(d.client)}<br><small class="mono">${esc(d.ref || "")}</small></td><td>${esc(d.product || "")}</td><td class="n">${esc(mt(num(d.qty)))}</td><td class="n">${esc(d.price != null && d.price !== "" ? money(num(d.price), d.cur) : (d.priceNote || "—"))}</td><td class="n">${esc(c.purchase != null && c.purchase !== "" ? money(num(c.purchase), d.cur) : "—")}</td><td class="n ${low ? "bad" : ""}">${m ? `${esc(money(m.mt, d.cur))}<br><small>${m.pct}%</small>` : "—"}</td><td class="n"><b>${m && m.total ? esc(money(m.total, d.cur)) : "—"}</b></td></tr>`; }).join("");
-  const margins = `<section class="nb-sec"><h3>Margins <small>all open real orders (signed + mill PI) · margin per MT × quantity</small></h3><div class="nb-tw"><table class="nb-t"><thead><tr><th>Client</th><th>Product</th><th>MT</th><th>Sell</th><th>Buy</th><th>Margin / MT</th><th>Profit</th></tr></thead><tbody>${mrows}
-    <tr class="tot"><td colspan="6">Total profit (orders with a known cost)</td><td class="n"><b>${esc(both(R.profit))}</b></td></tr></tbody></table></div>
+    return `<tr><td>${esc(d.client)}<br><small class="mono">${esc(d.ref || "")}</small></td><td>${esc(d.product || "")}</td><td>${esc(supName(c.supplier || d.supplier) || "—")}</td><td class="n">${esc(mt(num(d.qty)))}</td><td class="n">${esc(d.price != null && d.price !== "" ? money(num(d.price), d.cur) : (d.priceNote || "—"))}</td><td class="n">${esc(c.purchase != null && c.purchase !== "" ? money(num(c.purchase), d.cur) : "—")}</td><td class="n ${low ? "bad" : ""}">${m ? `${esc(money(m.mt, d.cur))}<br><small>${m.pct}%</small>` : "—"}</td><td class="n"><b>${m && m.total ? esc(money(m.total, d.cur)) : "—"}</b></td></tr>`; }).join("");
+  const margins = `<section class="nb-sec"><h3>Margins <small>all open real orders (signed + mill PI) · margin per MT × quantity</small></h3><div class="nb-tw"><table class="nb-t"><thead><tr><th>Client</th><th>Product</th><th>Supplier</th><th>MT</th><th>Sell</th><th>Buy</th><th>Margin / MT</th><th>Profit</th></tr></thead><tbody>${mrows}
+    <tr class="tot"><td colspan="7">Total profit (orders with a known cost)</td><td class="n"><b>${esc(both(R.profit))}</b></td></tr></tbody></table></div>
     <p class="note">Only real orders: signed copy + signed mill PI attached. Red = under 3%.</p>
     <div class="rp-hl"><b>Orders without a real margin</b>
       <p><span class="rp-tag bad">No cost at all (${R.noCostList.length})</span> no buying price from a PI, an offer or Lama's sheet → send the PI or the cost</p>
@@ -1428,7 +1471,7 @@ function reportHTML(all) {
     </div></section>`;
   const ck = (ok, na) => na ? `<span class="rp-na">n/a</span>` : ok ? `<span class="rp-y">✓</span>` : `<span class="rp-n">✗</span>`;
   const docsSec = `<section class="nb-sec"><h3>Documents <small>all open offshore orders with something missing</small></h3><div class="nb-tw"><table class="nb-t rp-doc"><thead><tr><th>Client</th><th>Status</th><th>Signed offer</th><th>Mill PI</th><th>Copy of documents</th></tr></thead><tbody>
-    ${R.docs.map(x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.client)} <small class="mono">${esc(x.d.ref || "")}</small><br><small>${esc(briefOf(x.d))}</small></td><td>${x.arrived ? "Arrived" : x.shipped ? "On the water" : "Not shipped"}</td><td class="c">${ck(x.signed)}</td><td class="c">${ck(x.pi || x.shipped, !x.piNeeded)}</td><td class="c">${ck(x.docs, !x.shipped)}</td></tr>`).join("") || `<tr><td colspan="5">Nothing missing.</td></tr>`}
+    ${R.docs.map(x => `<tr data-open="${esc(x.d._id)}" class="rp-tr"><td>${esc(x.d.client)} <small class="mono">${esc(x.d.ref || "")}</small><br><small>${esc(briefOf(x.d))}</small></td><td>${x.arrived ? "Arrived" : x.shipped ? "Shipped" : "Not shipped"}</td><td class="c">${ck(x.signed)}</td><td class="c">${ck(x.pi || x.shipped, !x.piNeeded)}</td><td class="c">${ck(x.docs, !x.shipped)}</td></tr>`).join("") || `<tr><td colspan="5">Nothing missing.</td></tr>`}
     </tbody></table></div><p class="note">Copy of documents = B/L, invoice and packing list (attach them under "B/L or shipping docs"). Mill PI counts as done once the goods have shipped. n/a = not needed yet / goods from our stock.</p></section>`;
   const sumOf = l => l.reduce((o, x) => { if (x.d.cur === "EUR") o.eur += x.v; else o.usd += x.v; return o; }, {usd: 0, eur: 0});
   const mlist = (l, f) => l.length ? `<div class="nb-tw"><table class="nb-t"><tbody>${l.map(f).join("")}</tbody></table></div>` : `<p class="note">Nothing.</p>`;
