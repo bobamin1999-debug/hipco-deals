@@ -1492,7 +1492,7 @@ function renderDash(){
   const avgH=hrs.length?hrs.reduce((a,b)=>a+b,0)/hrs.length:null;
   const fmtH=h=>h==null?"—":h<24?h.toFixed(1)+" س":(h/24).toFixed(1)+" يوم";
   const K=S.ktab||"rep";
-  let h=`<div class="bar"><h1>الداشبورد</h1></div><div class="ktabs" role="tablist">${[["rep","التقرير اليومي"],["num","الأرقام"],["who","الشوفيرية والزباين"]].map(([k,t])=>`<button role="tab" data-kt="${k}" aria-selected="${K===k}">${t}</button>`).join("")}</div>`;
+  let h=`<div class="bar"><h1>الداشبورد</h1></div><div class="ktabs" role="tablist">${[["rep","التقرير اليومي"],["items","الأصناف"],["num","الأرقام"],["who","الشوفيرية والزباين"]].map(([k,t])=>`<button role="tab" data-kt="${k}" aria-selected="${K===k}">${t}</button>`).join("")}</div>`;
   const rangeBar=`<div class="bar" style="padding-top:6px"><span class="sub" style="display:inline">الفترة:</span>
     <div class="chips" role="group" aria-label="الفترة">${[["7","آخر 7 أيام"],["month","هالشهر"],["last","الشهر الماضي"],["30","آخر 30 يوم"],["year","هالسنة"]].map(([k,t])=>`<button class="chip" data-p="${k}" aria-pressed="${S.dash.preset===k}">${t}</button>`).join("")}</div>
     <input type="date" id="dFrom" value="${from}" style="width:auto" aria-label="من"><input type="date" id="dTo" value="${to}" style="width:auto" aria-label="لـ"></div>`;
@@ -1541,6 +1541,9 @@ function renderDash(){
   P+=`<div class="panel"><h3>أكتر أيام الشغل لكل شوفير (طن)</h3><div style="overflow-x:auto"><table class="mini heat"><thead><tr><th>الشوفير</th>${WD.map(w=>`<th class="n">${WDN[w]}</th>`).join("")}</tr></thead><tbody>
     ${busy.length?busy.map(x=>`<tr><td><span class="drv" style="--c:${x.dv.c}"><i></i>${esc(x.dv.ar)}</span></td>${x.v.map(v=>`<td class="n num" style="background:rgba(36,86,168,${(v/bmax*0.55).toFixed(2)});color:${v/bmax>0.6?"#fff":"inherit"}">${v?ton(v):""}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="7" class="sub" style="display:table-cell">ما في تسليمات بهالفترة</td></tr>`}</tbody></table></div></div></div>`;
   if(K==="who")h+=P;
+  if(K==="items"){const IS=itemStats(del),tw=IS.reduce((a,x)=>a+x.kg,0);
+    h+=`<div class="kpis"><div class="kpi"><small>أصناف تسلّمت</small><b class="num">${IS.length}</b><em>نوع + قياس + غرام</em></div><div class="kpi"><small>المجموع</small><b class="num">${ton(tw)}</b><em>طن</em></div><div class="kpi"><small>أكتر صنف</small><b style="font-size:16px;display:block">${IS[0]?esc(itemName(IS[0])):"—"}</b><em style="display:block">${IS[0]?ton(IS[0].kg)+" طن":""}</em></div></div>
+    <div class="panel"><h3>كل صنف قدّيش تسلّم منو</h3>${IS.length?itemsTable(IS,200):`<p class="sub">ما في تسليمات بهالفترة.</p>`}</div>`}
   if(K==="num"){const IS=itemStats(del);h+=`<div class="panel"><h3>أكتر الأصناف اللي تسلّمت</h3>${IS.length?itemsTable(IS,15):`<p class="sub">ما في تسليمات بهالفترة.</p>`}</div>`}
   if(K==="num")h+=`<div class="panel"><h3>الطن المسلّم كل يوم</h3><div class="legend">${DRIVERS.map(d=>`<span><i style="background:${d.c}"></i>${esc(d.ar)}</span>`).join("")}</div><div class="chart">${dailyChart(del,from,to)}</div></div>`;
   if(K!=="rep")h+=`<div class="foottxt">الأرقام بتحسب الأوردرات اللي وصلت بين <span class="num">${fmtD(from)}</span> و<span class="num">${fmtD(to)}</span>.</div>`;
