@@ -313,7 +313,7 @@ button.st:hover{border-color:var(--brand);color:var(--brand);background:var(--sk
 .nb-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px} .nb-tiles.sm{grid-template-columns:repeat(2,1fr);margin:0}
 .nb-tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:0}
 .nb-tile span{font-weight:700;font-size:14px;color:var(--muted)} .nb-tile b{font-family:var(--f-display);font-size:28px;line-height:1.15;color:var(--brand);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.nb-tile small{font-size:12px;color:var(--muted)} .nb-tile.big{background:var(--brand)} .nb-tile.big span,.nb-tile.big small{color:#dbe4ff} .nb-tile.big b{color:#fff}
+.nb-tile small{font-size:12px;color:var(--muted)} .nb-tile small em.nb-note{display:block;font-style:normal;font-weight:600;color:#a15c00;margin-top:4px} .nb-tile.big{background:var(--brand)} .nb-tile.big span,.nb-tile.big small{color:#dbe4ff} .nb-tile.big b{color:#fff}
 .nb-tile.bad b{color:#b42318} .nb-tile.warn b{color:#9a5b00} .nb-tile.good b{color:#166c3b}
 .nb-sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);margin:0 0 14px}
 .nb-sec h3{margin:0 0 10px;font-size:16px} .nb-sec h3 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
@@ -1202,20 +1202,26 @@ function numbersData(open) {
   const sum = (list, f) => list.reduce((o, d) => { const v = f(d) || 0; if (d.cur === "EUR") o.eur += v; else o.usd += v; return o; }, {usd: 0, eur: 0});
   const ym = ymNow();
   /* the statement's monthly dues are the truth; only deals with no dues schedule fall back to the overdue alert */
-  const overdueOf = d => duesOf(d).length ? duesBefore(d, ym) : (["Balance overdue", "Arrived. Client not paid"].includes(d._a.label) ? balanceOf(d) : 0);
+  /* overdue by the signed terms, the same rule as the Daily report (Bob 04.12.2026); the statement may still book it in this month or later */
+  const overdueOf = d => lateOf(d, d._a);
+  const stmtLaterOf = d => overdueOf(d) > 0 ? Math.min(overdueOf(d), duesOf(d).filter(([m]) => m >= ym).reduce((x, [, v]) => x + v, 0)) : 0;
   const unsched = d => Math.max(0, balanceOf(d) - duesOf(d).reduce((x, [, v]) => x + v, 0));
   const months = {};
-  orders.forEach(d => duesOf(d).forEach(([m, v]) => { if (m >= ym) { const k = (d.cur === "EUR" ? "€" : "$") + m; months[k] = (months[k] || 0) + v; } }));
+  /* months from the statement; money already late by the signed terms is shown once, under Overdue */
+  orders.forEach(d => { let cut = stmtLaterOf(d); duesOf(d).filter(([m]) => m >= ym).sort((a, b) => a[0] < b[0] ? -1 : 1).forEach(([m, v]) => { const x = Math.min(cut, v); cut -= x; v -= x; if (v > 0) { const k = (d.cur === "EUR" ? "€" : "$") + m; months[k] = (months[k] || 0) + v; } }); });
   const profit = list => list.reduce((x, d) => x + ((profitOf(d) || {}).total || 0), 0);
-  const withCost = orders.filter(d => (profitOf(d) || {}).total);
+  /* profit on orders: same as the Daily report — real orders only (signed copy + signed mill PI), margin from the costing or price − buy */
+  const realM = orders.filter(isRealOrder).map(d => ({d, m: marginOf(d)})).filter(x => x.m && x.m.total);
+  const withCost = realM;
+  const orderP = realM.reduce((o, x) => { if (x.d.cur === "EUR") o.eur += x.m.total; else o.usd += x.m.total; return o; }, {usd: 0, eur: 0});
   const clients = {};
   orders.forEach(d => { const c = clients[d.client] = clients[d.client] || {name: d.client, n: 0, value: 0, paid: 0, bal: 0, late: 0, eur: false};
     c.n++; c.value += value(d); c.paid += paidOf(d); c.bal += balanceOf(d); c.late += overdueOf(d); if (d.cur === "EUR") c.eur = true; });
   return {orders, pending, signedOffers, sum, ym, months,
     value: sum(orders, value), paid: sum(orders, paidOf), collect: sum(orders, balanceOf), overdue: sum(orders, overdueOf),
-    dueNow: sum(orders, d => dueIn(d, ym)), unsched: sum(orders, unsched),
+    dueNow: {usd: months["$" + ym] || 0, eur: months["€" + ym] || 0}, unsched: sum(orders, unsched),
     pendingV: sum(pending, value), signedV: sum(signedOffers, value),
-    pendingP: profit(pending), signedP: profit(signedOffers), orderP: profit(orders), withCost: withCost.length,
+    pendingP: profit(pending), signedP: profit(signedOffers), orderP, withCost: withCost.length, realN: orders.filter(isRealOrder).length, stmtLater: sum(orders, stmtLaterOf),
     onWay: sum(orders.filter(d => isShipped(d) && !isArrived(d)), value), notShipped: sum(orders.filter(d => !isShipped(d)), value),
     clients: Object.values(clients).sort((a, b) => b.bal - a.bal)};
 }
@@ -1226,11 +1232,11 @@ function numbersHTML(open) {
   const pct = N.value.usd ? Math.round(N.paid.usd / N.value.usd * 100) : 0;
   const tiles = `<div class="nb-tiles">
     ${tile("To collect", N.collect, `${N.orders.length} orders · ${pct}% of ${esc(both(N.value))} paid so far`, "big")}
-    ${tile("Overdue", N.overdue, "should have been paid already", N.overdue.usd || N.overdue.eur ? "bad" : "good")}
+    ${tile("Overdue", N.overdue, `by the signed terms (same as the Daily report)${N.stmtLater.usd || N.stmtLater.eur ? `<em class="nb-note">The statement of account puts ${esc(both(N.stmtLater))} of this in ${esc(fM(N.ym))} or later — check the statement.</em>` : ""}`, N.overdue.usd || N.overdue.eur ? "bad" : "good")}
     ${tile(`Due in ${fM(N.ym)}`, N.dueNow, "to come in this month", "warn")}
     ${tile("Signed offers", N.signedV, `${N.signedOffers.length} signed, not yet in the statement${N.signedP ? ` · profit ≈ ${esc(usd(N.signedP))}` : ""}`)}
     ${tile("Pending offers", N.pendingV, `${N.pending.length} waiting for signature${N.pendingP ? ` · profit if signed ≈ ${esc(usd(N.pendingP))}` : ""}`)}
-    ${tile("Profit on orders", {usd: N.orderP, eur: 0}, `from costing on ${N.withCost} of ${N.orders.length} orders`, "good")}
+    ${tile("Profit on orders", N.orderP, `${N.withCost} of ${N.realN} real orders have a cost · signed + mill PI`, "good")}
   </div>`;
   /* money coming in, month by month */
   const keys = Object.keys(N.months).sort((a, b) => a.slice(1).localeCompare(b.slice(1)) || a.localeCompare(b));
@@ -1432,6 +1438,7 @@ function stepsOf(d, lo, t) {
   const next = ix < 0 ? (copyLate ? {i: 0, ...S[0]} : null) : {i: ix, ...S[ix]};
   return {S, next, copyLate};
 }
+const isRealOrder = d => { const lo = linkedOffer(d), f = [...filesOf(d), ...(lo ? filesOf(lo) : [])]; return f.some(x => x.cat === "signed") && (f.some(x => x.cat === "pi") || isShipped(d) || isArrived(d)); };
 const marginOf = d => {
   const p = profitOf(d); if (p) return {...p, how: "costing"};
   const c = costOf(d), pr = num(d.price), b = num(c.purchase), q = num(d.qty);
@@ -1481,7 +1488,7 @@ function reportData(all) {
     .map(x => ({...x, miss: (!x.signed) + (x.piNeeded && !x.pi && !x.shipped) + (x.shipped && !x.docs)})).filter(x => x.miss > 0)
     .sort((a, b) => (b.shipped && !b.docs) - (a.shipped && !a.docs) || b.miss - a.miss);
   /* margins only on real orders: client signed copy attached AND a signed mill PI (or already shipped) (Bob 30.11.2026) */
-  const isReal = d => { const lo = linkedOffer(d), f = [...filesOf(d), ...(lo ? filesOf(lo) : [])]; return f.some(x => x.cat === "signed") && (f.some(x => x.cat === "pi") || isShipped(d) || isArrived(d)); };
+  const isReal = isRealOrder;
   const margins = orders.filter(isReal).map(d => ({d, m: marginOf(d)})).sort((a, b) => !!(a.m && a.m.total) - !!(b.m && b.m.total) || (a.d.client || "").localeCompare(b.d.client || ""));
   const notReal = orders.filter(d => !isReal(d));
   /* highlighted under the margins (Bob 30.11.2026): orders with no cost at all (not from a PI, an offer or Lama's sheet), and orders whose margin waits for a document */
