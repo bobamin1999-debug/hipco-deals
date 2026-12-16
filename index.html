@@ -1543,7 +1543,7 @@ function reportHTML(all) {
     const inWin = iso => { const v = dn(iso); return v != null && v >= since && v <= t; }, ev = [];
     const add = (cls, tag, d, txt, ord) => ev.push({cls, tag, d, txt, ord});
     all.forEach(d => { const lo = linkedOffer(d);
-      if (inWin(d.arrivedOn)) add("good", "Arrived", d, `arrived ${fD(d.arrivedOn)}${d.dest ? ` · ${d.dest}` : ""}${d.trackNote ? ` · ${d.trackNote}` : ""}`, 0);
+      if (inWin(d.arrivedOn) || (isArrived(d) && inWin(d.trackedOn))) add("good", "Arrived", d, `arrived ${fD(d.arrivedOn)}${d.dest ? ` · ${d.dest}` : ""}${d.trackNote ? ` · ${d.trackNote}` : ""}`, 0);
       if (inWin(d.shippedOn)) add("info", "Shipped", d, `shipped ${fD(d.shippedOn)}${d.vessel ? ` · ${d.vessel}` : ""}${d.eta ? ` · ETA ${fD(d.eta)}` : ""}`, 2);
       if (d.etaPrev && inWin(d.etaChangedOn) && !isArrived(d)) { const e = dn(d.eta), p = dn(d.etaPrev), diff = e != null && p != null ? e - p : 0;
         add(diff < 0 ? "good" : "warn", diff < 0 ? "ETA earlier" : "ETA later", d, `ETA ${fD(d.etaPrev)} → ${fD(d.eta)}${diff ? ` (${diff > 0 ? "+" : ""}${diff} days)` : ""}${d.trackNote ? ` · ${d.trackNote}` : ""}`, 3); }
