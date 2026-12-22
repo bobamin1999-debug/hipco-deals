@@ -248,6 +248,7 @@ legend{font-size:12.5px;font-weight:700;color:var(--blue);padding:0;margin-botto
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .rgrid>div{background:var(--surface-2);border-radius:10px;padding:10px 12px}.rgrid small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .rgrid b{font-family:var(--f-sign);font-size:28px;font-weight:700;line-height:1.1}.rgrid em{font-style:normal;color:var(--muted);font-size:12.5px;margin-inline-start:4px}
+.pexp{display:block;margin:-4px 0 8px;font-size:12px;line-height:1.6}.tag.urg{background:var(--surface-2);font-size:11px;padding:1px 6px;border-radius:6px;margin-inline-start:4px;font-weight:600}.tag.u-urgent{background:var(--late-soft);color:var(--late)}
 .rsum{font-size:15px;line-height:1.9;margin:4px 0 12px;max-width:70ch}.rsum b{font-family:var(--f-sign)}.rsum .lt{color:var(--late)}.rh{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
 .rgrid .bad{background:var(--late-soft)}.rgrid .bad b{color:var(--late)}
 .rper{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px}.rlist{display:grid;gap:4px;font-size:13.5px;justify-items:start}
@@ -586,6 +587,12 @@ function barsSVG(t){let x=0,s="",hh=0;const str=String(t||"");for(let i=0;i<str.
   return `<svg class="bc" viewBox="0 0 ${x} 20" aria-hidden="true">${s}</svg>`}
 const NEXT_LABEL={warehouse:"بلّش التحميل",loading:"طلعت عالطريق",road:"وصلت ✓"};
 const DTYPE={client:"عند الزبون",press:"عند مطبعة",other:"مكان تاني"};
+// how fast the client wants it (from the sales order) -> sets the due date
+const URG={urgent:"تسليم فوري مستعجل",today:"تسليم اليوم",h24:"خلال 24 ساعة",date:"بتاريخ محدد",req:"عند الطلب"};
+const URG_SHORT={urgent:"⚡ فوري",today:"اليوم",h24:"24 ساعة",date:"",req:"عند الطلب"};
+const LATE_REASONS=["ما في شوفير فاضي","البضاعة مش جاهزة بالمستودع","الزبون طلب يأخّر","الزبون أو المطبعة مسكّرين","ناطرين دفعة أو موافقة","السيارة معطلة","زحمة أو طريق","سبب تاني"];
+const urgTag=o=>o.urgency&&URG_SHORT[o.urgency]&&o.status!=="delivered"?` <span class="tag urg u-${o.urgency}">${URG_SHORT[o.urgency]}</span>`:"";
+const wasLate=o=>!!(o.plannedDate&&o.status==="delivered"&&dayOf(deliveredAt(o))>o.plannedDate);
 const HOLD_REASONS=["الزبون مش جاهز يستلم","ناطرين دفعة","البضاعة مش جاهزة","المطبعة مسكّرة","تأجيل من الزبون","سبب تاني"];
 const UNITS=[["R","رزمة R"],["F","ورق F"],["KG","Kg"]];
 const IC={
@@ -793,7 +800,7 @@ function stepNext(go,label,note){return `<div class="snext">${note?`<span class=
 function bindSteps(){bindBoard();app.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>setView(b.dataset.goto))}
 const toTxt=o=>o.deliverType==="client"?"عند الزبون":(o.deliverName||DTYPE[o.deliverType]||"");
 const itemsHTML=o=>{const its=o.status==="delivered"?(o.items||[]):tripItems(o);return its.length?`<div class="its">${its.map(it=>`<span class="it"><b>${esc(it.product||"")}</b><span class="num">${it.w&&it.l?esc(it.w+"×"+it.l):""}</span><span class="num">${it.gsm?esc(it.gsm)+"g":""}</span><span class="num">${it.qty?esc(kg(it.qty)+" "+uLbl(it.unit)):""}</span></span>`).join("")}</div>`:""};
-function lineHTML(o,right,det){return `<div class="srow" data-id="${o.id}"><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}</b><span>${IC[o.deliverType]||IC.other} ${esc(toTxt(o))} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span>${det?itemsHTML(o):""}</div>${right||""}</div>`}
+function lineHTML(o,right,det){return `<div class="srow" data-id="${o.id}"><div class="sinfo" data-open="${o.id}"><b>${esc(o.client)}${urgTag(o)}</b><span>${IC[o.deliverType]||IC.other} ${esc(toTxt(o))} · <span class="num">${ton(loadKg(o))} طن</span> · <span class="mono">${esc(o.orderNo)}</span></span>${det?itemsHTML(o):""}</div>${right||""}</div>`}
 
 function renderAdd(){
   const td=today(),mine=S.orders.filter(o=>dayOf(o.createdAt)===td).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -920,6 +927,7 @@ function renderDrawer(){
       if(isPartial(o))h+=`<div class="partbox">${esc(dropTxt(o))}<span>الباقي pending لحد ما يكمل الأوردر.</span></div>`;
       if(hasTrip(o))h+=`<div class="partbox">${esc(tripTxt(o))}<span>عم يتحمّل قسم من البضاعة بس. الباقي بيضل pending.</span></div>`;
       const lw=o.driver&&o.status==="warehouse"?loadWarn(o.driver,loadKg(o),o.id):"";if(lw)h+=`<div class="warn">${esc(lw)}</div>`;
+      if(o.plannedDate&&(o.status!=="delivered"?today()>o.plannedDate:wasLate(o)))h+=`<div class="warn latebox">متأخرة: كان لازم توصل ${fmtD(o.plannedDate)}. <button class="btn sm" id="aLate">${o.lateReason?"السبب: "+esc(o.lateReason.r)+" · غيّر":"ليش متأخرة؟"}</button></div>`;
       h+=`<details class="more"><summary>خيارات أكتر</summary><div class="acts">
         ${idx>0?`<button class="btn" id="aBack">رجّع خطوة</button>`:""}
         ${!o.hold&&o.status!=="delivered"?`<button class="btn" id="aHold">وقّف مؤقتاً</button>`:""}
@@ -972,6 +980,7 @@ function renderDrawer(){
   $("#aNext")&&($("#aNext").onclick=()=>advance(o));
   $("#aBack")&&($("#aBack").onclick=()=>goBack(o));
   $("#aHold")&&($("#aHold").onclick=()=>openHold(o));
+  $("#aLate")&&($("#aLate").onclick=()=>openLate(o));
   $("#aResume")&&($("#aResume").onclick=()=>resume(o));
   $("#aEdit")&&($("#aEdit").onclick=()=>openForm(o));
   $("#aDel")&&($("#aDel").onclick=()=>confirmDelete(o));
@@ -1063,6 +1072,7 @@ function openDeliver(o){
     </tbody></table></div><div class="sub" id="dqNote">كل الكمية. إذا سلّمت أقل، غيّر الرقم والباقي بيضل pending.</div></div>`:"";
   dlg(`<h3>وصلت البضاعة · <span class="mono">${esc(o.orderNo)}</span></h3><div class="body">
     ${qRows}
+    ${o.plannedDate&&today()>o.plannedDate?`<div class="fld"><label>ليش تأخرت؟ <span class="sub" style="display:inline">(كان لازم توصل ${fmtD(o.plannedDate)})</span></label><div class="seg" id="lr">${LATE_REASONS.map(x=>`<button type="button" aria-pressed="${!!(o.lateReason&&o.lateReason.r===x)}">${x}</button>`).join("")}</div></div>`:""}
     <div class="fld"><label for="f-rb">مين استلم؟ (اختياري)</label><input id="f-rb" value="${esc(o.receiver||"")}" placeholder="اسم المستلم"></div>
     <div class="fld"><label for="f-dn">ملاحظة (اختياري)</label><input id="f-dn"></div>
     ${S.assets?`<div class="fld"><label>صورة ورقة التسليم الموقّعة (اختياري)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn sm" id="podBtn">صوّر الورقة</button><span class="sub" id="podName" style="display:inline"></span></div><input type="file" id="f-pod" accept="image/*" capture="environment" hidden></div>`:""}</div>
@@ -1073,18 +1083,21 @@ function openDeliver(o){
       const n=$("#dqNote",r);if(n){n.style.color=over||none?"var(--hold)":"";n.textContent=over?"الكمية أكتر من الباقي.":none?"اكتب شو تسلّم.":full?"كل الكمية. إذا سلّمت أقل، غيّر الرقم والباقي بيضل pending.":"تسليم جزئي: "+idx.filter(i=>R[i]-q[i]>0).map(i=>`باقي ${kg(R[i]-q[i])} ${uLbl(o.items[i].unit)}`).join("، ")+" بيضل pending."}
       $("#ok",r).textContent=full?"تأكيد الوصول":"سجّل تسليم جزئي";return !(over||none)};
     r.addEventListener("input",e=>{if(e.target.classList.contains("dq"))chk()});
+    r.querySelectorAll("#lr button").forEach(b=>b.onclick=()=>r.querySelectorAll("#lr button").forEach(x=>x.setAttribute("aria-pressed",x===b)));
     $("#ok",r).onclick=async()=>{if(!chk()){toast("صحّح الكمية");return}
+      const lrB=$("#lr [aria-pressed=true]",r);if($("#lr",r)&&!lrB){toast("اختار ليش تأخرت");return}
+      const ex=lrB?{lateReason:{r:lrB.textContent,at:new Date().toISOString(),by:S.uid||""}}:{};
       const rb=$("#f-rb",r).value.trim(),nt=$("#f-dn",r).value.trim();const b=$("#ok",r);b.disabled=true;
       const q=read(),full=idx.every(i=>q[i]>=R[i]);
       let pod=o.pod||[];if(pf&&pf.files&&pf.files[0]){b.textContent="عم يرفع الصورة…";const p=await uploadPod(pf.files[0]);if(p)pod=pod.concat([p])}
       const now=new Date().toISOString();
       if(!idx.length||(full&&!(o.drops||[]).length&&!Array.isArray(o.tripQ))){ // normal full delivery, no partials involved
-        if(await saveOrder(o,{status:"delivered",receivedBy:rb,pod,history:hist(o,{s:"delivered",note:nt})},o.orderNo+": وصلت"))close();else{b.disabled=false;b.textContent="تأكيد الوصول"}return}
+        if(await saveOrder(o,{...ex,status:"delivered",receivedBy:rb,pod,history:hist(o,{s:"delivered",note:nt})},o.orderNo+": وصلت"))close();else{b.disabled=false;b.textContent="تأكيد الوصول"}return}
       const drop={at:now,by:S.uid||"",q,rb,note:nt,driver:o.driver||""};
       const drops=(o.drops||[]).concat([drop]);
       const tmp=Object.assign({},o,{drops});
-      if(full){if(await saveOrder(o,{status:"delivered",tripQ:null,drops,receivedBy:rb,pod,history:hist(o,{s:"delivered",note:nt,label:"وصلت · كمل الأوردر كلّو"})},o.orderNo+": كمل الأوردر"))close();else b.disabled=false;return}
-      if(await saveOrder(o,{status:"warehouse",tripQ:null,drops,pod,history:hist(o,{s:"drop",note:nt,label:dropTxt(tmp)})},o.orderNo+": "+dropTxt(tmp)))close();else b.disabled=false};
+      if(full){if(await saveOrder(o,{...ex,status:"delivered",tripQ:null,drops,receivedBy:rb,pod,history:hist(o,{s:"delivered",note:nt,label:"وصلت · كمل الأوردر كلّو"})},o.orderNo+": كمل الأوردر"))close();else b.disabled=false;return}
+      if(await saveOrder(o,{...ex,status:"warehouse",tripQ:null,drops,pod,history:hist(o,{s:"drop",note:nt,label:dropTxt(tmp)})},o.orderNo+": "+dropTxt(tmp)))close();else b.disabled=false};
     chk();
   },"sm");
 }
@@ -1118,6 +1131,15 @@ function openDriverPick(o){
     <div class="foot"><button class="btn" data-close>إلغاء</button></div>`,(r,close)=>{
     r.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const d=b.dataset.d;
       if(await saveOrder(o,{driver:d,status:"road",history:hist(o,{s:"road",label:"على الطريق مع "+drv(d).ar})},o.orderNo+": على الطريق"))close()});
+  },"sm");
+}
+function openLate(o){
+  dlg(`<h3>ليش تأخرت؟ · <span class="mono">${esc(o.orderNo)}</span></h3><div class="body"><p class="sub">كان لازم توصل ${fmtD(o.plannedDate)}.</p><div class="seg" id="rs">${LATE_REASONS.map(x=>`<button type="button" aria-pressed="${!!(o.lateReason&&o.lateReason.r===x)}">${x}</button>`).join("")}</div>
+    <div class="fld"><label for="f-ln">تفاصيل (اختياري)</label><input id="f-ln" value="${esc(o.lateReason&&o.lateReason.note||"")}"></div></div>
+    <div class="foot"><button class="btn primary" id="ok">احفظ السبب</button><button class="btn" data-close>إلغاء</button></div>`,(r,close)=>{
+    let rs=o.lateReason&&o.lateReason.r||null;r.querySelectorAll("#rs button").forEach(b=>b.onclick=()=>{rs=b.textContent;r.querySelectorAll("#rs button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    $("#ok",r).onclick=async()=>{if(!rs){toast("اختار السبب");return}const nt=$("#f-ln",r).value.trim();
+      if(await saveOrder(o,{lateReason:{r:rs,note:nt,at:new Date().toISOString(),by:S.uid||""},history:hist(o,{s:"late",label:"سبب التأخير: "+rs,note:nt})},"انحفظ سبب التأخير"))close()};
   },"sm");
 }
 function openHold(o){
@@ -1174,7 +1196,8 @@ function openForm(o,pre){
      <div class="total"><span class="sub" style="display:inline">الوزن الكلي</span><b id="tot">0 kg</b></div></div></fieldset>
    <fieldset><legend>التسليم</legend>
      <div class="fld"><label>الشوفير <span class="sub" style="display:inline">(بتختارو بالخطوة 2 إذا مش هلّق)</span></label><div class="seg" id="dr">${DRIVERS.map(x=>`<button type="button" data-dr="${x.id}" aria-pressed="${(d.driver||"")===x.id}">${esc(x.ar)}</button>`).join("")}</div></div>
-     <div class="grid"><div class="fld c2"><label for="f-pd">تاريخ التسليم</label><input id="f-pd" type="date" value="${esc(d.plannedDate||"")}"></div>
+     <div class="fld"><label>إيمتى بدو ياها الزبون؟ <span class="sub" style="display:inline">(متل ما مكتوب عالسيل أوردر)</span></label><div class="seg" id="urg">${Object.entries(URG).map(([k,t])=>`<button type="button" data-u="${k}" aria-pressed="${(d.urgency||"")===k}">${t}</button>`).join("")}</div></div>
+     <div class="grid"><div class="fld c2"><label for="f-pd">آخر يوم للتسليم</label><input id="f-pd" type="date" value="${esc(d.plannedDate||"")}"></div>
        <div class="fld c4"><label for="f-nt">ملاحظات</label><input id="f-nt" value="${esc(d.notes||"")}"></div><div class="warn c6" id="capWarn" hidden></div></div></fieldset>
   </form>
   <div class="foot"><button class="btn primary" id="save">${isNew?"احفظ الأوردر":"احفظ التعديلات"}</button><button class="btn" data-close>إلغاء</button>
@@ -1200,6 +1223,9 @@ function openForm(o,pre){
     const so=$("#f-so",r);so.addEventListener("input",()=>{const v=so.value.trim().toLowerCase();const dup=v&&S.orders.find(x=>x.id!==(o&&o.id)&&String(x.orderNo).toLowerCase()===v);
       const w=$("#dupWarn",r);w.hidden=!dup;if(dup)w.textContent="في أوردر تاني بنفس الرقم ("+dup.client+"). إذا هيدا تقسيم للأوردر، زيد -1 أو -2 عالرقم."});
     syncDt();calc();if(pre)so.dispatchEvent(new Event("input"));
+    r.querySelectorAll("#urg button").forEach(b=>b.onclick=()=>{r.querySelectorAll("#urg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+      const u=b.dataset.u,base=$("#f-sd",r)&&$("#f-sd",r).value||today(),pd=$("#f-pd",r);
+      if(u==="urgent"||u==="today")pd.value=base;else if(u==="h24")pd.value=addDays(base,1);else if(u==="req")pd.value="";else pd.focus()});
     $("#save",r).onclick=async()=>{
       const v=id=>$(id,r).value.trim();
       const orderNo=v("#f-so"),client=v("#f-cl");
@@ -1207,7 +1233,7 @@ function openForm(o,pre){
       if(!client){toast("اكتب اسم الزبون");$("#f-cl",r).focus();return}
       const its=readItems();
       const fields={orderNo,client,account:v("#f-ac"),source:d.source||"manual",soDate:v("#f-sd"),salesman:v("#f-sm"),clientPhone:v("#f-ph"),deliverType:dt,deliverName:v("#f-dn"),area:v("#f-ar"),address:v("#f-ad"),receiver:v("#f-rc"),
-        items:its,driver:dr,plannedDate:v("#f-pd"),notes:v("#f-nt")};
+        items:its,driver:dr,plannedDate:v("#f-pd"),urgency:$("#urg [aria-pressed=true]",r)?.dataset.u||d.urgency||"",notes:v("#f-nt")};
       const btn=$("#save",r);btn.disabled=true;
       let okk;
       if(isNew){
@@ -1531,16 +1557,17 @@ function renderDash(){
   let PC=`<p class="sub lockn">🔒 هالتقارير بيشوفها المكتب بس (مش المستودع).</p><div class="panels">`;
   const group=(arr,key)=>{const mm=new Map();arr.forEach(o=>{const k=key(o)||"—";const x=mm.get(k)||{n:0,w:0};x.n++;x.w+=orderKg(o);mm.set(k,x)});return [...mm.entries()].sort((a,b)=>b[1].w-a[1].w).slice(0,8)};
   const mini=(rows,head)=>`<table class="mini"><thead><tr><th>${head}</th><th class="n">أوردرات</th><th class="n">طن</th></tr></thead><tbody>${rows.length?rows.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="n num">${x.n}</td><td class="n num">${ton(x.w)}</td></tr>`).join(""):`<tr><td colspan="3" class="sub" style="display:table-cell">ما في تسليمات بهالفترة</td></tr>`}</tbody></table>`;
-  PC+=`<div class="panel"><h3>أكتر الزباين</h3>${mini(group(del,o=>o.client),"الزبون")}</div>
-     <div class="panel"><h3>لوين راحت البضاعة</h3>${mini(group(del,o=>o.deliverType==="client"?"عند الزبون: "+o.client:(o.deliverName||DTYPE[o.deliverType])),"المكان")}</div>
-     <div class="panel"><h3>أسباب التوقيف</h3>${mini(group(S.orders.filter(o=>(o.history||[]).some(x=>x.s==="hold"&&dayOf(x.at)>=from&&dayOf(x.at)<=to)),o=>((o.history||[]).slice().reverse().find(x=>x.s==="hold")?.label||"").replace("توقفت: ","")),"السبب")}</div>`;
+  const lateSet=S.orders.filter(o=>(wasLate(o)&&dayOf(deliveredAt(o))>=from&&dayOf(deliveredAt(o))<=to)||(o.status!=="delivered"&&o.plannedDate&&o.plannedDate<today()));
+  PC+=`<div class="panel"><h3>أكتر الزباين</h3><p class="sub pexp">مين أكتر زباين استلموا بضاعة بهالفترة، مرتبين حسب الطن. "أوردرات" = كم مرة سلّمناهن.</p>${mini(group(del,o=>o.client),"الزبون")}</div>
+     <div class="panel"><h3>لوين راحت البضاعة</h3><p class="sub pexp">وين نزلت البضاعة فعلياً: عند الزبون نفسو، أو بالمطبعة اللي بيطبع عندها.</p>${mini(group(del,o=>o.deliverType==="client"?"عند الزبون: "+o.client:(o.deliverName||DTYPE[o.deliverType])),"المكان")}</div>
+     <div class="panel"><h3>أسباب التأخير</h3><p class="sub pexp">الأوردرات اللي وصلت بعد آخر يوم للتسليم (أو بعدها ما وصلت وفات تاريخها)، وليش تأخرت.</p>${mini(group(lateSet,o=>o.lateReason&&o.lateReason.r||"ما انكتب السبب"),"السبب")}</div>`;
   // tons per client per month (last 3 months, all orders)
   const months=[0,1,2].map(i=>{const dd=new Date();dd.setDate(1);dd.setMonth(dd.getMonth()-i);return iso(dd).slice(0,7)}).reverse();
   const MN=["كانون 2","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين 1","تشرين 2","كانون 1"];
   const allDel=S.orders.filter(o=>o.status==="delivered");
   const cm=new Map();allDel.forEach(o=>{const m=dayOf(deliveredAt(o)).slice(0,7);if(!months.includes(m))return;const x=cm.get(o.client)||{};x[m]=(x[m]||0)+orderKg(o);cm.set(o.client,x)});
   const crow=[...cm.entries()].map(([c,x])=>[c,x,months.reduce((a,m)=>a+(x[m]||0),0)]).sort((a,b)=>b[2]-a[2]).slice(0,10);
-  PC+=`<div class="panel"><h3>طن كل زبون بالشهر</h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>الزبون</th>${months.map(m=>`<th class="n">${MN[+m.slice(5)-1]}</th>`).join("")}</tr></thead><tbody>
+  PC+=`<div class="panel"><h3>طن كل زبون بالشهر</h3><p class="sub pexp">كم طن استلم كل زبون بآخر 3 أشهر، لتشوف مين عم يزيد ومين عم يخفّ.</p><div style="overflow-x:auto"><table class="mini"><thead><tr><th>الزبون</th>${months.map(m=>`<th class="n">${MN[+m.slice(5)-1]}</th>`).join("")}</tr></thead><tbody>
     ${crow.length?crow.map(([c,x])=>`<tr><td>${esc(c)}</td>${months.map(m=>`<td class="n num">${x[m]?ton(x[m]):"—"}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="4" class="sub" style="display:table-cell">ما في تسليمات بآخر 3 أشهر</td></tr>`}</tbody></table></div></div></div>`;
   // busiest weekdays per driver in range
   const WD=[1,2,3,4,5,6],WDN=["الأحد","الاتنين","التلاتا","الأربعا","الخميس","الجمعة","السبت"];
