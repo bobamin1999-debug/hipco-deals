@@ -248,6 +248,7 @@ legend{font-size:12.5px;font-weight:700;color:var(--blue);padding:0;margin-botto
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .rgrid>div{background:var(--surface-2);border-radius:10px;padding:10px 12px}.rgrid small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .rgrid b{font-family:var(--f-sign);font-size:28px;font-weight:700;line-height:1.1}.rgrid em{font-style:normal;color:var(--muted);font-size:12.5px;margin-inline-start:4px}
+.rsum{font-size:15px;line-height:1.9;margin:4px 0 12px;max-width:70ch}.rsum b{font-family:var(--f-sign)}.rsum .lt{color:var(--late)}.rh{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
 .rgrid .bad{background:var(--late-soft)}.rgrid .bad b{color:var(--late)}
 .rper{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px}.rlist{display:grid;gap:4px;font-size:13.5px;justify-items:start}
 table.heat td{border-radius:4px}
@@ -421,7 +422,7 @@ body{margin:0}img{max-width:100%}
     <button data-go="assign"><i>2</i>الشوفيرية</button>
     <button data-go="arrange"><i>3</i>رتّب النقلات</button>
     <button data-go="sheet"><i>4</i>جدول النقلات</button>
-    <button data-go="board"><i>5</i>ربيع</button>
+    <button data-go="board"><i>5</i>المستودع</button>
     <span class="navsep" aria-hidden="true"></span>
     <button data-go="orders" class="aux">كل الأوردرات</button>
     <button data-go="dash" class="aux">التقارير</button>
@@ -642,7 +643,7 @@ function loadWarn(id,addKg,exceptId){const cap=capOf(id);if(!cap||!id)return "";
 
 // ---------- state ----------
 const S={db:null,user:null,uid:null,canWrite:true,orders:[],loaded:false,view:"board",caps:{},assets:null,rep:"y",stF2:"",bview:"drv",dtab:"st",ktab:"rep",
-  date:today(),drvF:"",q:"",stF:"",
+  date:today(),drvF:"",q:"",stF:"open",
   dash:{preset:"30",from:addDays(today(),-29),to:today()},openId:null,names:{}};
 S.view="add";try{const v=localStorage.getItem("hipco-ot-view");if(["add","assign","arrange","sheet","board","orders","dash"].includes(v))S.view=v;const b=localStorage.getItem("hipco-ot-bview");if(b)S.bview=b}catch(e){}
 const app=$("#app"),layer=$("#layer");
@@ -717,7 +718,7 @@ function boardSet(){
 function renderBoard(){
   const D=S.date,d=parseISO(D),isToday=D===today();
   const all=boardSet();
-  let h=stepHead(5,"التحميل والتسليم (ربيع)","كبوس الزر الأزرق بكل أوردر لما يتحمّل، يطلع، ويوصل.")+`<div class="bar"><div class="datenav"><button class="btn sm" id="dPrev" aria-label="اليوم اللي قبل">→</button><h1>${isToday?"اليوم":DAYS[d.getDay()]} <span class="num">${fmtD(D)}</span></h1><button class="btn sm" id="dNext" aria-label="اليوم اللي بعد">←</button><input type="date" id="dPick" value="${D}" aria-label="اختار تاريخ" class="dpick">${isToday?"":`<button class="btn sm ghost" id="dToday">رجوع لليوم</button>`}</div>
+  let h=stepHead(5,"مسؤول المستودع: التحميل والتسليم","كبوس الزر الأزرق بكل أوردر لما يتحمّل، يطلع، ويوصل.")+`<div class="bar"><div class="datenav"><button class="btn sm" id="dPrev" aria-label="اليوم اللي قبل">→</button><h1>${isToday?"اليوم":DAYS[d.getDay()]} <span class="num">${fmtD(D)}</span></h1><button class="btn sm" id="dNext" aria-label="اليوم اللي بعد">←</button><input type="date" id="dPick" value="${D}" aria-label="اختار تاريخ" class="dpick">${isToday?"":`<button class="btn sm ghost" id="dToday">رجوع لليوم</button>`}</div>
     <span class="sp"></span>${S.orders.length?`<button class="btn" id="bPdf">جدول النقلات PDF</button>`:""}${S.canWrite?`<button class="btn ghost" id="bCaps">حمولة الشاحنات</button>`:""}</div>`;
   if(!S.orders.length){
     h+=`<section class="hero">${sceneSVG("warehouse",false,"warehouse")}<div class="txt"><b>المستودع جاهز، ناطر أول أوردر</b><p>${S.canWrite?`صوّر الدليفري أوردر أو عبّيه يدوي. الوزن بينحسب لحالو، وكل أوردر بياخد رمز تتبّع للزبون.`:"لما ينزل أول أوردر بيطلع هون."}</p>${S.canWrite?`<div><button class="btn primary" id="firstNew">+ أوردر جديد</button></div>`:""}</div></section>`;
@@ -855,7 +856,7 @@ function renderSheet(){
     </tbody></table></div></section>`}
   const nod=openDay().filter(o=>!o.driver).length;
   if(nod)h+=`<div class="alert">⚠ ${nod} أوردر ما إلن شوفير، مش بالجدول. <button class="linkbtn" data-goto="assign">ارجع للخطوة 2</button></div>`;
-  h+=stepNext("board","التالي: شغل ربيع (التحميل والتسليم)");
+  h+=stepNext("board","التالي: مسؤول المستودع (التحميل والتسليم)");
   app.innerHTML=h;bindSteps();bindMoves();
 }
 
@@ -864,7 +865,8 @@ function renderOrders(){
   const q=S.q.trim().toLowerCase();
   let L=S.orders.filter(o=>{
     if(S.stF==="hold"&&!o.hold)return false;
-    if(S.stF&&S.stF!=="hold"&&o.status!==S.stF)return false;
+    if(S.stF==="open"&&o.status==="delivered")return false;
+    if(S.stF&&S.stF!=="hold"&&S.stF!=="open"&&o.status!==S.stF)return false;
     if(!q)return true;
     return [o.orderNo,o.client,o.deliverName,o.area,o.salesman,o.trkCode,trkFmt(o.trkCode||"")].some(v=>String(v||"").toLowerCase().includes(q));
   });
@@ -872,7 +874,7 @@ function renderOrders(){
     ${S.dl&&S.orders.length?`<button class="btn" id="csv">نزّل Excel (CSV)</button>`:""}</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
       <input id="q" style="flex:1 1 260px" placeholder="فتّش برقم الأوردر، الزبون، المطبعة، المنطقة أو رمز التتبّع" value="${esc(S.q)}" aria-label="فتّش">
-      <div class="chips"><button class="chip" data-st="" aria-pressed="${S.stF===""}">الكل</button>${STEPS.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${S.stF===s}"><i style="background:${ST_COLOR[s]}"></i>${ST[s]}</button>`).join("")}<button class="chip" data-st="hold" aria-pressed="${S.stF==="hold"}"><i style="background:var(--hold)"></i>متوقفة</button></div></div>`;
+      <div class="chips"><button class="chip" data-st="open" aria-pressed="${S.stF==="open"}"><b>بعدها ما وصلت</b> <span class="num">${S.orders.filter(o=>o.status!=="delivered").length}</span></button><button class="chip" data-st="" aria-pressed="${S.stF===""}">الكل <span class="num">${S.orders.length}</span></button>${STEPS.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${S.stF===s}"><i style="background:${ST_COLOR[s]}"></i>${ST[s]}</button>`).join("")}<button class="chip" data-st="hold" aria-pressed="${S.stF==="hold"}"><i style="background:var(--hold)"></i>متوقفة</button></div></div>`;
   if(!S.orders.length)h+=`<div class="notice"><b>ما في أوردرات بعد.</b> ${S.canWrite?`<button class="linkbtn" id="firstNew">+ أوردر جديد</button>`:""}</div>`;
   else if(!L.length)h+=`<div class="notice">ما في أوردر بيطابق "${esc(S.q)}".</div>`;
   else{
@@ -1447,9 +1449,9 @@ function dailyReport(day){
   const open=S.orders.filter(o=>o.status!=="delivered");
   const late=open.filter(o=>!o.hold&&o.plannedDate&&o.plannedDate<today());
   const held=open.filter(o=>o.hold);
-  const road=open.filter(o=>o.status==="road"),loading=open.filter(o=>o.status==="loading");
+  const road=open.filter(o=>o.status==="road"),loading=open.filter(o=>o.status==="loading"),wh=open.filter(o=>o.status==="warehouse");
   const ontime=del.filter(o=>o.plannedDate),ok=ontime.filter(o=>dayOf(deliveredAt(o))<=o.plannedDate).length;
-  return {day,del,w,per,late,held,road,loading,ontime:ontime.length?Math.round(ok/ontime.length*100):null};
+  return {day,del,w,per,late,held,road,loading,wh,open,dated:ontime.length,okN:ok,ontime:ontime.length?Math.round(ok/ontime.length*100):null};
 }
 // delivered goods grouped by product + size + gsm (what HIPCO delivers most)
 function itemStats(orders){const m=new Map();
@@ -1462,7 +1464,7 @@ const itemName=x=>`${x.product} ${x.w&&x.l?x.w+"×"+x.l:""}${x.gsm?" "+x.gsm+"g"
 function reportText(R){
   const L=[`تقرير التسليم · HIPCO · ${DAYS[parseISO(R.day).getDay()]} ${fmtD(R.day)}`,"",`✓ وصلت: ${R.del.length} أوردر · ${ton(R.w)} طن`+(R.ontime!=null?` · بوقتها ${R.ontime}%`:"")];
   R.per.forEach(x=>L.push(`  - ${x.dv.ar}: ${x.n} أوردر · ${ton(x.w)} طن`));
-  L.push("",`هلّق: ${R.road.length} عالطريق · ${R.loading.length} عم تتحمّل`);
+  L.push("",`بعد ما وصلوا: ${R.open.length} أوردر (${R.wh.length} بالمستودع · ${R.loading.length} عم يتحمّلوا · ${R.road.length} عالطريق)`);
   if(R.late.length){L.push("",`⚠ متأخرة (${R.late.length}):`);R.late.slice(0,10).forEach(o=>L.push(`  - ${o.orderNo}${partTxt(o)} · ${o.client} · كانت لـ ${fmtD(o.plannedDate)}`))}
   if(R.held.length){L.push("",`⏸ متوقفة (${R.held.length}):`);R.held.slice(0,10).forEach(o=>L.push(`  - ${o.orderNo}${partTxt(o)} · ${o.client} · ${o.hold.reason}`))}
   const IS=itemStats(R.del);if(IS.length){L.push("","📦 الأصناف اللي تسلّمت:");IS.slice(0,10).forEach(x=>L.push(`  - ${itemName(x)}: ${ton(x.kg)} طن (${kg(x.qty)} ${uLbl(x.unit)}) · ${[...x.orders.values()].join("، ")}`))}
@@ -1470,6 +1472,8 @@ function reportText(R){
   return L.join("\n");
 }
 
+// warehouse staff (emails in settings/team.warehouse) don't see the client reports
+function isWarehouse(){try{const m=window.HIPCO_DLV_API&&window.HIPCO_DLV_API.me&&window.HIPCO_DLV_API.me();const e=String(m&&m.email||"").toLowerCase();return !!e&&((S.team&&S.team.warehouse)||[]).some(x=>String(x).toLowerCase()===e)}catch(e){return false}}
 // ---------- dashboard ----------
 function presetRange(p){const t=today();
   if(p==="7")return [addDays(t,-6),t];if(p==="30")return [addDays(t,-29),t];
@@ -1491,8 +1495,9 @@ function renderDash(){
   const hrs=del.map(o=>{const a=stepAt(o,"loading")||stepAt(o,"road"),b=deliveredAt(o);return a&&b?(new Date(b)-new Date(a))/36e5:null}).filter(x=>x!=null&&x>=0);
   const avgH=hrs.length?hrs.reduce((a,b)=>a+b,0)/hrs.length:null;
   const fmtH=h=>h==null?"—":h<24?h.toFixed(1)+" س":(h/24).toFixed(1)+" يوم";
+  if(S.ktab==="cli"&&isWarehouse())S.ktab="rep";
   const K=S.ktab||"rep";
-  let h=`<div class="bar"><h1>الداشبورد</h1></div><div class="ktabs" role="tablist">${[["rep","التقرير اليومي"],["items","الأصناف"],["num","الأرقام"],["who","الشوفيرية والزباين"]].map(([k,t])=>`<button role="tab" data-kt="${k}" aria-selected="${K===k}">${t}</button>`).join("")}</div>`;
+  let h=`<div class="bar"><h1>الداشبورد</h1></div><div class="ktabs" role="tablist">${[["rep","التقرير اليومي"],["items","الأصناف"],["num","الأرقام"],["who","الشوفيرية"],...(isWarehouse()?[]:[["cli","الزباين 🔒"]])].map(([k,t])=>`<button role="tab" data-kt="${k}" aria-selected="${K===k}">${t}</button>`).join("")}</div>`;
   const rangeBar=`<div class="bar" style="padding-top:6px"><span class="sub" style="display:inline">الفترة:</span>
     <div class="chips" role="group" aria-label="الفترة">${[["7","آخر 7 أيام"],["month","هالشهر"],["last","الشهر الماضي"],["30","آخر 30 يوم"],["year","هالسنة"]].map(([k,t])=>`<button class="chip" data-p="${k}" aria-pressed="${S.dash.preset===k}">${t}</button>`).join("")}</div>
     <input type="date" id="dFrom" value="${from}" style="width:auto" aria-label="من"><input type="date" id="dTo" value="${to}" style="width:auto" aria-label="لـ"></div>`;
@@ -1501,12 +1506,14 @@ function renderDash(){
   if(K==="rep")h+=`<section class="report"><div class="rhead"><h2>تقرير ${S.rep==="t"?"اليوم":"مبارح"} <span class="num">${fmtD(R.day)}</span></h2>
       <div class="chips"><button class="chip" data-rep="y" aria-pressed="${S.rep!=="t"}">مبارح</button><button class="chip" data-rep="t" aria-pressed="${S.rep==="t"}">اليوم</button></div>
       <span class="sp"></span><button class="btn sm" id="repCopy">انسخ التقرير</button><a class="btn sm gold" href="https://wa.me/?text=${encodeURIComponent(reportText(R))}" target="_blank" rel="noopener">ابعته عالواتساب</a></div>
-    <div class="rgrid"><div><small>وصلت</small><b class="num">${R.del.length}</b><em>${ton(R.w)} طن</em></div>
-      <div><small>بوقتها</small><b class="num">${R.ontime==null?"—":R.ontime+"%"}</b><em>من اللي إلها تاريخ</em></div>
-      <div><small>عالطريق / عم تتحمّل</small><b class="num">${R.road.length} / ${R.loading.length}</b><em>هلّق</em></div>
-      <div class="${R.late.length?"bad":""}"><small>متأخرة</small><b class="num">${R.late.length}</b><em>${R.held.length} متوقفة</em></div></div>
+    <p class="rsum">${(()=>{const d=S.rep==="t"?"اليوم":"مبارح";return R.del.length?`${d} وصل <b>${R.del.length}</b> أوردر (<b>${ton(R.w)}</b> طن)${R.dated?`، <b>${R.okN}</b> منهن بالتاريخ المطلوب من أصل <b>${R.dated}</b>`:""}.`:`${d} ما وصل ولا أوردر.`})()} بعد في <b>${R.open.length}</b> أوردر ما وصلوا: ${R.wh.length} بالمستودع، ${R.loading.length} عم يتحمّلوا، ${R.road.length} عالطريق.${R.late.length?` <b class="lt">${R.late.length} متأخرين</b> عن تاريخهن.`:""}${R.held.length?` ${R.held.length} موقّفين.`:""}</p>
+    <div class="rgrid"><div><small>وصلوا ${S.rep==="t"?"اليوم":"مبارح"}</small><b class="num">${R.del.length}</b><em>أوردر · ${ton(R.w)} طن</em></div>
+      <div><small>وصلوا بالتاريخ المطلوب</small><b class="num">${R.dated?R.okN+" / "+R.dated:"—"}</b><em>${R.dated?"من اللي إلهن تاريخ تسليم":"ما في تاريخ مطلوب"}</em></div>
+      <div><small>بعدن ما وصلوا (كلهن)</small><b class="num">${R.open.length}</b><em>${R.wh.length} مستودع · ${R.loading.length} تحميل · ${R.road.length} طريق</em></div>
+      <div class="${R.late.length?"bad":""}"><small>متأخرين عن تاريخهن</small><b class="num">${R.late.length}</b><em>و ${R.held.length} موقّفين</em></div></div>
+    ${R.per.length?`<h3 class="rh">مين وصّل شو</h3>`:""}
     ${R.per.length?`<div class="rper">${R.per.map(x=>`<span class="drv" style="--c:${x.dv.c}"><i></i>${esc(x.dv.ar)}: <b class="num">${x.n}</b> · <b class="num">${ton(x.w)}</b> طن</span>`).join("")}</div>`:""}
-    ${R.late.length||R.held.length?`<div class="rlist">${R.late.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · متأخرة من ${fmtD(o.plannedDate)}</button>`).join("")}${R.held.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}" style="color:var(--hold)">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · ${esc(o.hold.reason)}</button>`).join("")}</div>`:""}
+    ${R.late.length||R.held.length?`<h3 class="rh">المتأخرين والموقّفين</h3><div class="rlist">${R.late.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · متأخرة من ${fmtD(o.plannedDate)}</button>`).join("")}${R.held.slice(0,6).map(o=>`<button class="linkbtn" data-open="${o.id}" style="color:var(--hold)">${esc(o.orderNo)}${partTxt(o)} · ${esc(o.client)} · ${esc(o.hold.reason)}</button>`).join("")}</div>`:""}
     ${(()=>{const IS=itemStats(R.del);return IS.length?`<div class="ritems"><h3>الأصناف اللي تسلّمت ${S.rep==="t"?"اليوم":"مبارح"}</h3>${itemsTable(IS,8)}</div>`:""})()}</section>`;
   const dated=del.filter(o=>o.plannedDate),onT=dated.filter(o=>dayOf(deliveredAt(o))<=o.plannedDate).length;
   if(K==="num")h+=`<div class="kpis">
@@ -1521,19 +1528,20 @@ function renderDash(){
     const hh=m.map(o=>{const a=stepAt(o,"loading")||stepAt(o,"road"),b=deliveredAt(o);return a&&b?(new Date(b)-new Date(a))/36e5:null}).filter(x=>x!=null&&x>=0);
     P+=`<tr><td><span class="drv" style="--c:${dv.c}"><i></i>${esc(dv.ar)}</span></td><td class="n num">${m.length}</td><td class="n num">${ton(m.reduce((a,o)=>a+orderKg(o),0))}</td><td class="n">${fmtH(hh.length?hh.reduce((a,b)=>a+b,0)/hh.length:null)}</td></tr>`}
   P+=`</tbody></table></div>`;
+  let PC=`<p class="sub lockn">🔒 هالتقارير بيشوفها المكتب بس (مش المستودع).</p><div class="panels">`;
   const group=(arr,key)=>{const mm=new Map();arr.forEach(o=>{const k=key(o)||"—";const x=mm.get(k)||{n:0,w:0};x.n++;x.w+=orderKg(o);mm.set(k,x)});return [...mm.entries()].sort((a,b)=>b[1].w-a[1].w).slice(0,8)};
   const mini=(rows,head)=>`<table class="mini"><thead><tr><th>${head}</th><th class="n">أوردرات</th><th class="n">طن</th></tr></thead><tbody>${rows.length?rows.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="n num">${x.n}</td><td class="n num">${ton(x.w)}</td></tr>`).join(""):`<tr><td colspan="3" class="sub" style="display:table-cell">ما في تسليمات بهالفترة</td></tr>`}</tbody></table>`;
-  P+=`<div class="panel"><h3>أكتر الزباين</h3>${mini(group(del,o=>o.client),"الزبون")}</div>
+  PC+=`<div class="panel"><h3>أكتر الزباين</h3>${mini(group(del,o=>o.client),"الزبون")}</div>
      <div class="panel"><h3>لوين راحت البضاعة</h3>${mini(group(del,o=>o.deliverType==="client"?"عند الزبون: "+o.client:(o.deliverName||DTYPE[o.deliverType])),"المكان")}</div>
-     <div class="panel"><h3>أسباب التوقيف</h3>${mini(group(S.orders.filter(o=>(o.history||[]).some(x=>x.s==="hold"&&dayOf(x.at)>=from&&dayOf(x.at)<=to)),o=>((o.history||[]).slice().reverse().find(x=>x.s==="hold")?.label||"").replace("توقفت: ","")),"السبب")}</div></div>`;
+     <div class="panel"><h3>أسباب التوقيف</h3>${mini(group(S.orders.filter(o=>(o.history||[]).some(x=>x.s==="hold"&&dayOf(x.at)>=from&&dayOf(x.at)<=to)),o=>((o.history||[]).slice().reverse().find(x=>x.s==="hold")?.label||"").replace("توقفت: ","")),"السبب")}</div>`;
   // tons per client per month (last 3 months, all orders)
   const months=[0,1,2].map(i=>{const dd=new Date();dd.setDate(1);dd.setMonth(dd.getMonth()-i);return iso(dd).slice(0,7)}).reverse();
   const MN=["كانون 2","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين 1","تشرين 2","كانون 1"];
   const allDel=S.orders.filter(o=>o.status==="delivered");
   const cm=new Map();allDel.forEach(o=>{const m=dayOf(deliveredAt(o)).slice(0,7);if(!months.includes(m))return;const x=cm.get(o.client)||{};x[m]=(x[m]||0)+orderKg(o);cm.set(o.client,x)});
   const crow=[...cm.entries()].map(([c,x])=>[c,x,months.reduce((a,m)=>a+(x[m]||0),0)]).sort((a,b)=>b[2]-a[2]).slice(0,10);
-  P+=`<div class="panels"><div class="panel"><h3>طن كل زبون بالشهر</h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>الزبون</th>${months.map(m=>`<th class="n">${MN[+m.slice(5)-1]}</th>`).join("")}</tr></thead><tbody>
-    ${crow.length?crow.map(([c,x])=>`<tr><td>${esc(c)}</td>${months.map(m=>`<td class="n num">${x[m]?ton(x[m]):"—"}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="4" class="sub" style="display:table-cell">ما في تسليمات بآخر 3 أشهر</td></tr>`}</tbody></table></div></div>`;
+  PC+=`<div class="panel"><h3>طن كل زبون بالشهر</h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>الزبون</th>${months.map(m=>`<th class="n">${MN[+m.slice(5)-1]}</th>`).join("")}</tr></thead><tbody>
+    ${crow.length?crow.map(([c,x])=>`<tr><td>${esc(c)}</td>${months.map(m=>`<td class="n num">${x[m]?ton(x[m]):"—"}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="4" class="sub" style="display:table-cell">ما في تسليمات بآخر 3 أشهر</td></tr>`}</tbody></table></div></div></div>`;
   // busiest weekdays per driver in range
   const WD=[1,2,3,4,5,6],WDN=["الأحد","الاتنين","التلاتا","الأربعا","الخميس","الجمعة","السبت"];
   const busy=DRIVERS.map(dv=>({dv,v:WD.map(wd=>del.filter(o=>(o.driver||"")===dv.id&&new Date(deliveredAt(o)).getDay()===wd).reduce((a,o)=>a+orderKg(o),0))})).filter(x=>x.v.some(Boolean));
@@ -1541,6 +1549,7 @@ function renderDash(){
   P+=`<div class="panel"><h3>أكتر أيام الشغل لكل شوفير (طن)</h3><div style="overflow-x:auto"><table class="mini heat"><thead><tr><th>الشوفير</th>${WD.map(w=>`<th class="n">${WDN[w]}</th>`).join("")}</tr></thead><tbody>
     ${busy.length?busy.map(x=>`<tr><td><span class="drv" style="--c:${x.dv.c}"><i></i>${esc(x.dv.ar)}</span></td>${x.v.map(v=>`<td class="n num" style="background:rgba(36,86,168,${(v/bmax*0.55).toFixed(2)});color:${v/bmax>0.6?"#fff":"inherit"}">${v?ton(v):""}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="7" class="sub" style="display:table-cell">ما في تسليمات بهالفترة</td></tr>`}</tbody></table></div></div></div>`;
   if(K==="who")h+=P;
+  if(K==="cli")h+=isWarehouse()?`<div class="notice">هالتقارير للمكتب بس.</div>`:PC;
   if(K==="items"){const IS=itemStats(del),tw=IS.reduce((a,x)=>a+x.kg,0);
     h+=`<div class="kpis"><div class="kpi"><small>أصناف تسلّمت</small><b class="num">${IS.length}</b><em>نوع + قياس + غرام</em></div><div class="kpi"><small>المجموع</small><b class="num">${ton(tw)}</b><em>طن</em></div><div class="kpi"><small>أكتر صنف</small><b style="font-size:16px;display:block">${IS[0]?esc(itemName(IS[0])):"—"}</b><em style="display:block">${IS[0]?ton(IS[0].kg)+" طن":""}</em></div></div>
     <div class="panel"><h3>كل صنف قدّيش تسلّم منو</h3>${IS.length?itemsTable(IS,200):`<p class="sub">ما في تسليمات بهالفترة.</p>`}</div>`}
@@ -1589,6 +1598,7 @@ window.DLV_BOOT=async function boot(){
   try{S.sample=await window.claude.use("sample")}catch(e){S.sample=null}
   try{S.mcp=await window.claude.use("mcp")}catch(e){S.mcp=null}
   try{S.assets=await window.claude.use("assets")}catch(e){S.assets=null}
+  try{db.doc("settings/team").onSnapshot(sn=>{S.team=sn.exists?(sn.data()||{}):{};if(!layer.querySelector(".dlgwrap"))render()},()=>{})}catch(e){}
   try{db.doc("settings/trucks").onSnapshot(sn=>{S.caps=sn.exists?(sn.data()||{}):{};if(!layer.querySelector(".dlgwrap"))render()},()=>{})}catch(e){}
   if(S.user){try{S.isOwner=await S.user.isOwner()}catch(e){}try{S.uid=await S.user.id()}catch(e){}try{const c=await S.user.can("data.write");if(c===false)S.canWrite=false}catch(e){}}
   render();
